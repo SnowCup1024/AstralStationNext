@@ -17,7 +17,12 @@ public sealed partial class LogViewer : UserControl
         Dates.SelectionChanged += (_, _) => Load();
         Level.SelectionChanged += (_, _) => Filter();
         Search.TextChanged += (_, _) => Filter();
-        Loaded += (_, _) => { Rows.Height = Math.Clamp(XamlRoot.Size.Height - 390, 100, 340); Load(); };
+        DialogLayout.Track(this, size =>
+        {
+            Rows.Height = Math.Clamp(size.Height - 294, 84, 392);
+            Width = Math.Clamp(size.Width - 116, 344, 440);
+        });
+        Loaded += (_, _) => Load();
     }
 
     private void Refresh(object sender, RoutedEventArgs args) => Load();

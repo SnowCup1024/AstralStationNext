@@ -74,38 +74,9 @@ public sealed partial class SettingsView
             if (!open) return;
             foreach (var target in targets)
             {
-                var row = new Grid { ColumnSpacing = 8 };
-                row.ColumnDefinitions.Add(new ColumnDefinition());
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                var details = new StackPanel { Spacing = 3 };
-                details.Children.Add(new TextBlock { Text = target.Name, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                    TextTrimming = TextTrimming.CharacterEllipsis });
-                var path = new TextBlock { Text = $"{target.Reset:hh\\:mm}   ·   {target.File}",
-                    TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12, Foreground = (Brush)Application.Current.Resources["Muted"] };
-                ToolTipService.SetToolTip(path, target.File);
-                details.Children.Add(path);
-                row.Children.Add(details);
-                if (controller.Items.Any(t => t.Id == target.Id))
-                {
-                    var source = new TextBlock { Text = "任务库", VerticalAlignment = VerticalAlignment.Center, FontSize = 12, Opacity = .66 };
-                    Grid.SetColumn(source, 1);
-                    row.Children.Add(source);
-                }
-                else
-                {
-                    var more = new Button { Content = new FontIcon { Glyph = "\uE712", FontSize = 15 } };
-                    var menu = new MenuFlyout();
-                    var edit = new MenuFlyoutItem { Text = "重置时间" };
-                    edit.Click += async (_, _) => await EditTime(target);
-                    var remove = new MenuFlyoutItem { Text = "移除" };
-                    remove.Click += (_, _) => SetExtra(desktop.Settings.Extra.Where(t => t.Id != target.Id));
-                    menu.Items.Add(edit);
-                    menu.Items.Add(remove);
-                    more.Flyout = menu;
-                    Grid.SetColumn(more, 1);
-                    row.Children.Add(more);
-                }
-                Games.Children.Add(row);
+                bool fromLibrary = controller.Items.Any(t => t.Id == target.Id);
+                Games.Children.Add(MonitorRow.Create(target, fromLibrary, EditTime,
+                    () => SetExtra(desktop.Settings.Extra.Where(t => t.Id != target.Id))));
             }
         }
 

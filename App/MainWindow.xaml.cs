@@ -7,7 +7,6 @@ namespace AstralStation.Next;
 
 public sealed partial class MainWindow : Window
 {
-    private Button? selected;
     internal Desktop Desktop { get; }
 
     public MainWindow()
@@ -18,39 +17,54 @@ public sealed partial class MainWindow : Window
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id,
             Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
         double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96d;
-        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "App.ico"));
+        VersionLabel.Text = App.Version;
+        void UpdateLimits(double dpi)
         {
-            presenter.PreferredMinimumWidth = Math.Min(area.Width, (int)(790 * scale));
-            presenter.PreferredMinimumHeight = Math.Min(area.Height, (int)(530 * scale));
+            if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+            {
+                var work = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id,
+                    Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
+                presenter.PreferredMinimumWidth = Math.Min(work.Width, (int)(540 * dpi));
+                presenter.PreferredMinimumHeight = Math.Min(work.Height, (int)(420 * dpi));
+            }
         }
-        int width = Math.Min(area.Width, (int)(1080 * scale));
-        int height = Math.Min(area.Height, (int)(730 * scale));
+        UpdateLimits(scale);
+        Root.Loaded += (_, _) =>
+        {
+            var root = Root.XamlRoot;
+            root.Changed += (_, _) =>
+            {
+                if (scale == root.RasterizationScale) return;
+                scale = root.RasterizationScale;
+                UpdateLimits(scale);
+            };
+        };
+        Root.SizeChanged += (_, e) => Surface.Margin = e.NewSize.Width < 740
+            ? new Thickness(12, 8, 12, 10) : new Thickness(18, 12, 18, 14);
+        int width = Math.Min((int)(area.Width * .94), (int)(1020 * scale));
+        int height = Math.Min((int)(area.Height * .92), (int)(700 * scale));
         AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - width) / 2,
             area.Y + (area.Height - height) / 2, width, height));
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
-        AppWindow.TitleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 35, 37, 52);
         var controller = new LaunchController();
         Desktop = new Desktop(this);
         Closed += (_, _) => Desktop.Dispose();
         Closed += (_, _) => controller.Dispose();
-        Action launch = null!;
-        bool library = false;
-        var home = Add(Menu, "首页", "\uE80F", () => new Home(controller, showLibrary =>
-        {
-            library = showLibrary;
-            launch();
-        }));
-        launch = Add(Menu, "启动管理", "\uE768", () =>
-        {
-            var view = new LaunchView(controller, library);
-            library = false;
-            return view;
-        });
-        Add(Menu, "运行日历", "\uE787", () => new CalendarViewPage());
         controller.PlanFinished += () => Countdown(controller);
-        Add(Footer, "设置", "\uE713", () => new SettingsView(Desktop, controller));
-        Add(Footer, "关于", "\uE946", () => new AboutView());
-        home();
+        var launch = new LaunchView(controller, false);
+        Navigation.SelectionChanged += (_, args) =>
+        {
+            if (args.SelectedItem is not NavigationViewItem item) return;
+            Surface.Content = item.Tag switch
+            {
+                "calendar" => new CalendarViewPage(),
+                "settings" => new SettingsView(Desktop, controller),
+                "about" => new AboutView(),
+                _ => launch
+            };
+        };
+        Navigation.SelectedItem = Navigation.MenuItems[0];
     }
 
     private async void Countdown(LaunchController controller)
@@ -79,24 +93,4 @@ public sealed partial class MainWindow : Window
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint hwnd);
-
-    private Action Add(Panel group, string name, string glyph, Func<FrameworkElement> create)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
-        row.Children.Add(new FontIcon { Glyph = glyph, FontSize = 17 });
-        row.Children.Add(new TextBlock { Text = name, FontSize = 15 });
-        var button = new Button { Content = row, Style = (Style)Application.Current.Resources["Rail"] };
-        group.Children.Add(button);
-        void Navigate()
-        {
-            selected?.ClearValue(Control.BackgroundProperty);
-            selected?.ClearValue(Control.ForegroundProperty);
-            selected = button;
-            button.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 231, 230, 252));
-            button.Foreground = (Brush)Application.Current.Resources["Iris"];
-            Surface.Content = create();
-        }
-        button.Click += (_, _) => Navigate();
-        return Navigate;
-    }
 }

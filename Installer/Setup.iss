@@ -1,6 +1,7 @@
 [Setup]
 AppId=AstralStation.Next
 AppName=星间驿站 Next
+SetupIconFile=..\App\Assets\App.ico
 AppVersion=Alpha{#Number}
 VersionInfoVersion=0.0.{#Number}.0
 DefaultDirName={localappdata}\Programs\AstralStation Next
@@ -29,7 +30,7 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.i
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 
 [Icons]
-Name: "{userprograms}\星间驿站 Next"; Filename: "{app}\AstralStation.Next.exe"
+Name: "{userprograms}\星间驿站 Next"; Filename: "{app}\AstralStation.Next.exe"; IconFilename: "{app}\Assets\App.ico"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "AstralStation.Next"; ValueType: none; Flags: uninsdeletevalue

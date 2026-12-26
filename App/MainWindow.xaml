@@ -2,24 +2,31 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="星间驿站 Next">
-    <Grid Background="#F5F6FB" ColumnDefinitions="212,*" RowDefinitions="38,*">
-        <Grid x:Name="DragRegion" Grid.ColumnSpan="2" Background="Transparent"/>
-        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="16,6,16,22">
-            <StackPanel Orientation="Horizontal" Spacing="11" Margin="10,0,0,36">
-                <Grid Width="36" Height="36" CornerRadius="12" Background="#5854C9">
-                    <Path Fill="White" Data="M17,5 Q18,17 30,18 Q18,19 17,31 Q16,19 4,18 Q16,17 17,5 Z"/>
-                    <Ellipse Width="5" Height="5" Fill="#FFDBA9" Margin="21,6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                </Grid>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="星间驿站" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
-                    <TextBlock Text="ASTRAL  NEXT" FontSize="10" CharacterSpacing="125" Foreground="{StaticResource Muted}"/>
-                </StackPanel>
+    <Window.SystemBackdrop><MicaBackdrop Kind="Base"/></Window.SystemBackdrop>
+    <Grid x:Name="Root" RowDefinitions="36,*" RequestedTheme="Light">
+        <Grid x:Name="DragRegion" Background="Transparent" Margin="0,0,142,0">
+            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="14,0,0,0">
+                <Image Source="ms-appx:///Assets/App.png" Width="20" Height="20"/>
+                <TextBlock Text="星间驿站 Next" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock x:Name="VersionLabel" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
-            <StackPanel Grid.Row="1" x:Name="Menu" Spacing="5"/>
-            <StackPanel Grid.Row="2" x:Name="Footer" Spacing="5"/>
         </Grid>
-        <Grid Grid.Row="1" Grid.Column="1" Background="White" CornerRadius="20,0,0,0">
-            <ContentControl x:Name="Surface" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Margin="40,32,40,28" MaxWidth="1160"/>
-        </Grid>
+        <NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="Auto"
+            OpenPaneLength="180" CompactPaneLength="48" CompactModeThresholdWidth="580"
+            ExpandedModeThresholdWidth="960" IsPaneToggleButtonVisible="True"
+            IsTitleBarAutoPaddingEnabled="False" IsBackButtonVisible="Collapsed" IsSettingsVisible="False">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="启动管理" Tag="launch" Icon="Play"/>
+                <NavigationViewItem Content="运行日历" Tag="calendar" Icon="Calendar"/>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="设置" Tag="settings" Icon="Setting"/>
+                <NavigationViewItem Content="关于" Tag="about">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE946;"/></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+            <ContentControl x:Name="Surface" HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch" Margin="18,12,18,14"/>
+        </NavigationView>
     </Grid>
 </Window>

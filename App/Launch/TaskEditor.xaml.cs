@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using System.Diagnostics;
 using Windows.Storage.Pickers;
 
 namespace AstralStation.Next;
@@ -10,17 +9,28 @@ public sealed partial class TaskEditor : UserControl
     private static readonly string[] Extensions = [".exe", ".lnk", ".bat", ".cmd", ".ps1"];
     private readonly GameTask? original;
     private string suggestedName = "", suggestedProcess = "";
-    private string[] processes = [];
 
     internal TaskEditor(GameTask? original)
     {
         this.original = original;
         InitializeComponent();
-        Loaded += (_, _) => Fields.MaxHeight = Math.Clamp(XamlRoot.Size.Height - 245, 165, 520);
+        Modes.SelectedItem = Modes.Items[0];
+        Modes.SelectionChanged += (_, _) =>
+        {
+            bool basic = Modes.SelectedItem == Modes.Items[0];
+            Basics.Visibility = basic ? Visibility.Visible : Visibility.Collapsed;
+            Advanced.Visibility = basic ? Visibility.Collapsed : Visibility.Visible;
+            Fields.ChangeView(null, 0, null, true);
+        };
+        DialogLayout.Track(this, size =>
+        {
+            Fields.MaxHeight = Math.Clamp(size.Height - 210, 116, 300);
+            Width = Math.Clamp(size.Width - 116, 360, 420);
+        });
         Reset.Time = original?.Reset ?? TimeSpan.Zero;
         Delay.Value = original?.Delay ?? 5;
         Timeout.Value = original?.Timeout ?? 15;
-        Include.IsOn = original?.Scheduled ?? true;
+        Include.IsChecked = original?.Scheduled ?? true;
         if (original is null) return;
         Target.Text = original.File;
         TitleField.Text = original.Name;
@@ -73,55 +83,6 @@ public sealed partial class TaskEditor : UserControl
         catch (Exception ex) { Journal.Error("任务编辑", "选择目录失败", ex); ShowError("无法打开目录选择器"); }
     }
 
-    private async void ListProcesses(object sender, object args)
-    {
-        Filter.Text = "";
-        try
-        {
-            processes = await Task.Run(() =>
-            {
-                using var current = Process.GetCurrentProcess();
-                int session = current.SessionId;
-                var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var process in Process.GetProcesses())
-                {
-                    using (process)
-                    {
-                        try
-                        {
-                            if (process.SessionId == session && !process.HasExited)
-                                names.Add(process.ProcessName + ".exe");
-                        }
-                        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
-                    }
-                }
-                return names.ToArray();
-            });
-            FilterList();
-        }
-        catch (Exception ex) { Journal.Error("任务编辑", "读取进程失败", ex); ShowError("无法读取进程"); }
-    }
-
-    private void FilterChanged(object sender, TextChangedEventArgs e) => FilterList();
-    private void FilterList() => Running.ItemsSource =
-        processes.Where(p => p.Contains(Filter.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
-
-    private void ChooseProcess(object sender, ItemClickEventArgs args)
-    {
-        string name = (string)args.ClickedItem;
-        Names.Text = string.IsNullOrWhiteSpace(Names.Text) || Names.Text == suggestedProcess
-            ? name : Names.Text.TrimEnd(';', '；', ' ') + "; " + name;
-        Chooser.Hide();
-    }
-
-    private void ToggleOptions(object sender, RoutedEventArgs e)
-    {
-        bool show = Advanced.Visibility == Visibility.Collapsed;
-        Advanced.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        Chevron.Glyph = show ? "\uE70E" : "\uE70D";
-        if (show) DispatcherQueue.TryEnqueue(() => Advanced.StartBringIntoView());
-    }
-
     internal void ShowError(string message)
     {
         Error.Text = message;
@@ -150,13 +111,14 @@ public sealed partial class TaskEditor : UserControl
             if (!double.IsInteger(Delay.Value) || !double.IsInteger(Timeout.Value))
                 throw new InvalidDataException("等待和超时需填写整数秒");
             var next = new GameTask(TitleField.Text.Trim(), Path.GetFullPath(path), names, Reset.Time,
-                Arguments.Text, folder, (int)Delay.Value, (int)Timeout.Value) { Scheduled = Include.IsOn };
+                Arguments.Text, folder, (int)Delay.Value, (int)Timeout.Value) { Scheduled = Include.IsChecked == true };
             next.Validate();
             result = original is null ? next : next with { Id = original.Id, Completed = original.Completed };
             return true;
         }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IOException)
         {
+            Modes.SelectedItem = Modes.Items[ex.Message.Contains("工作目录") || ex.Message.Contains("超时") ? 1 : 0];
             ShowError(ex.Message);
             return false;
         }

@@ -13,10 +13,15 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/App.ico</ApplicationIcon>
+    <Product>星间驿站 Next</Product>
+    <Title>AstralStation Next</Title>
     <DefaultLanguage>zh-CN</DefaultLanguage>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
+    <Content Update="Assets/App.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Update="Assets/App.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.1.0" />
     <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.1.3" />
   </ItemGroup>

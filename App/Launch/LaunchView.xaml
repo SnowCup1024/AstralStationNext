@@ -4,7 +4,7 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Grid>
             <TextBlock Text="启动管理" Style="{StaticResource Heading}"/>
-            <Button x:Name="Create" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Right" CornerRadius="9" Padding="16,9">
+            <Button x:Name="Create" HorizontalAlignment="Right">
                 <Button.Flyout>
                     <MenuFlyout>
                         <MenuFlyoutItem Text="自动添加" Click="AutoAdd"/>
@@ -17,25 +17,30 @@
                 </StackPanel>
             </Button>
         </Grid>
-        <StackPanel Grid.Row="1" HorizontalAlignment="Left" Orientation="Horizontal" Spacing="4" Margin="0,24,0,18" Background="#F2F3F9" CornerRadius="12" Padding="4">
-            <Button x:Name="Plan" Style="{StaticResource Rail}" Click="ShowPlan" Content="启动安排" Height="34"/>
-            <Button x:Name="Library" Style="{StaticResource Rail}" Click="ShowLibrary" Content="任务库" Height="34"/>
-        </StackPanel>
-        <TextBlock Grid.Row="2" x:Name="Notice" Foreground="#AF343C" TextWrapping="Wrap" Margin="0,0,0,12"/>
-        <Grid Grid.Row="3" x:Name="Body" ColumnDefinitions="Auto,*" ColumnSpacing="24">
-            <StackPanel x:Name="Summary" Spacing="20" VerticalAlignment="Center" Width="204">
-                <Grid Width="178" Height="178">
-                    <Ellipse Stroke="#EFEEFB" StrokeThickness="8" Margin="6"/>
-                    <ProgressRing x:Name="Ring" Width="178" Height="178" IsIndeterminate="False" Foreground="{StaticResource Iris}" Background="Transparent"/>
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="4">
-                        <TextBlock x:Name="Count" FontSize="32" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="Caption" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Grid>
-                <TextBlock x:Name="CompactCount" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
-                <Button x:Name="Run" Click="RunPlan" Style="{StaticResource AccentButtonStyle}" Padding="24,9" CornerRadius="9" HorizontalAlignment="Center"/>
+        <SelectorBar Grid.Row="1" x:Name="Tabs" Margin="-10,6,0,8">
+            <SelectorBarItem Text="启动安排"/>
+            <SelectorBarItem Text="任务库"/>
+        </SelectorBar>
+        <TextBlock Grid.Row="2" x:Name="Notice" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <Grid Grid.Row="3" x:Name="Body" ColumnDefinitions="Auto,*">
+            <StackPanel x:Name="Summary" Spacing="13" VerticalAlignment="Center">
+                <Viewbox x:Name="Dial" Width="154" Height="154">
+                    <Grid Width="168" Height="168">
+                        <Ellipse Stroke="{ThemeResource DividerStrokeColorDefaultBrush}" StrokeThickness="3"/>
+                        <Ellipse x:Name="Ring" StrokeThickness="3" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="5">
+                            <TextBlock Text="启动安排" FontSize="14" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="Caption" FontSize="24" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Viewbox>
+                <TextBlock x:Name="Count" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Button x:Name="Run" Click="RunPlan" HorizontalAlignment="Center"/>
             </StackPanel>
-            <Grid Grid.Column="1" x:Name="ListArea">
+            <Grid Grid.Column="1" x:Name="ListArea" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                 <ListView x:Name="Rows" SelectionMode="None" HorizontalContentAlignment="Stretch" Padding="0">
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
@@ -45,18 +50,18 @@
                     </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14" Padding="0,14">
-                                <TextBlock Text="{Binding Number}" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="12"/>
-                                <Grid Grid.Column="1" Width="46" Height="46" CornerRadius="13" Background="#EFEEFF">
-                                    <FontIcon Glyph="&#xE7FC;" FontSize="21" Foreground="{StaticResource Iris}"/>
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14" Padding="0,8">
+                                <TextBlock Text="{Binding Number}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                                <Grid Grid.Column="1" Width="44" Height="44" CornerRadius="5">
+                                    <FontIcon Glyph="&#xE7FC;" FontSize="21" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     <Image DataContextChanged="LoadIcon" Stretch="UniformToFill"/>
                                 </Grid>
-                                <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Task.Name}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Ink}"/>
-                                    <TextBlock Text="{Binding Task.File}" ToolTipService.ToolTip="{Binding Task.File}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}" FontSize="12"/>
-                                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Iris}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Task.Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Task.File}" ToolTipService.ToolTip="{Binding Task.File}" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                                    <TextBlock Text="{Binding Detail}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <Button Grid.Column="3" Style="{StaticResource Rail}" Click="More" Padding="10,0" AutomationProperties.Name="任务操作">
+                                <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Click="More" Padding="10,0" AutomationProperties.Name="任务操作">
                                     <FontIcon Glyph="&#xE712;" FontSize="16"/>
                                 </Button>
                             </Grid>
@@ -64,10 +69,10 @@
                     </ListView.ItemTemplate>
                 </ListView>
                 <StackPanel x:Name="Empty" Spacing="14" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Grid Background="#F5F5FE" Width="68" Height="68" CornerRadius="24">
-                        <FontIcon x:Name="EmptyIcon" FontSize="28" Foreground="{StaticResource Iris}"/>
+                    <Grid>
+                        <FontIcon x:Name="EmptyIcon" FontSize="21" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </Grid>
-                    <TextBlock x:Name="EmptyTitle" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="EmptyTitle" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Grid>
         </Grid>

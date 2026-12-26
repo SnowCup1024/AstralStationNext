@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.Win32;
 using System.ComponentModel;
-using System.Runtime.InteropServices;
+using static AstralStation.Next.TrayNative;
 
 namespace AstralStation.Next;
 
@@ -27,8 +27,8 @@ internal sealed class Desktop : IDisposable
         var dispatcher = window.DispatcherQueue;
         activation = ThreadPool.RegisterWaitForSingleObject(Program.Activation,
             (_, _) => dispatcher.TryEnqueue(Restore), null, Timeout.Infinite, false);
-        icon = new TrayIcon { Size = (uint)Marshal.SizeOf<TrayIcon>(), Window = hwnd, Id = 1,
-            Flags = 7, Message = Notify, Icon = LoadIcon(0, 32512), Tip = "星间驿站 Next" };
+        icon = new TrayIcon { Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf<TrayIcon>(), Window = hwnd, Id = 1,
+            Flags = 7, Message = Notify, Icon = ExtractIcon(0, Environment.ProcessPath!, 0), Tip = "星间驿站 Next" };
         window.AppWindow.Closing += (_, args) =>
         {
             if (exiting || !HasTray || !Settings.CloseToTray) return;
@@ -131,7 +131,7 @@ internal sealed class Desktop : IDisposable
         if (menu == 0) return;
         try
         {
-            AppendMenu(menu, 0, 1, "打开星间驿站");
+            AppendMenu(menu, 0, 1, "打开星间驿站 Next");
             AppendMenu(menu, 0, 2, "退出");
             GetCursorPos(out var point);
             SetForegroundWindow(hwnd);
@@ -147,39 +147,7 @@ internal sealed class Desktop : IDisposable
         exiting = true;
         activation.Unregister(null);
         SetTray(false);
+        if (icon.Icon > 1) DestroyIcon(icon.Icon);
         RemoveWindowSubclass(hwnd, callback, 1);
     }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct TrayIcon
-    {
-        public uint Size;
-        public nint Window;
-        public uint Id, Flags, Message;
-        public nint Icon;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Tip;
-        public uint State, Mask;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Info;
-        public uint Version;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string Title;
-        public uint InfoFlags;
-        public Guid Guid;
-        public nint Balloon;
-    }
-
-    private delegate nint Subclass(nint h, uint message, nuint w, nint l, nuint id, nuint data);
-    [DllImport("comctl32")] private static extern bool SetWindowSubclass(nint h, Subclass proc, nuint id, nuint data);
-    [DllImport("comctl32")] private static extern bool RemoveWindowSubclass(nint h, Subclass proc, nuint id);
-    [DllImport("comctl32")] private static extern nint DefSubclassProc(nint h, uint message, nuint w, nint l);
-    [DllImport("shell32", CharSet = CharSet.Unicode)] private static extern bool Shell_NotifyIconW(uint action, ref TrayIcon icon);
-    [DllImport("user32", CharSet = CharSet.Unicode)] private static extern uint RegisterWindowMessage(string message);
-    [DllImport("user32", CharSet = CharSet.Unicode)] private static extern nint LoadIcon(nint instance, nint id);
-    [DllImport("user32")] private static extern bool IsIconic(nint h);
-    [DllImport("user32")] private static extern bool ShowWindow(nint h, int mode);
-    [DllImport("user32")] private static extern bool SetForegroundWindow(nint h);
-    [DllImport("user32")] private static extern nint CreatePopupMenu();
-    [DllImport("user32")] private static extern bool DestroyMenu(nint menu);
-    [DllImport("user32")] private static extern bool GetCursorPos(out System.Drawing.Point point);
-    [DllImport("user32", CharSet = CharSet.Unicode)] private static extern bool AppendMenu(nint menu, uint flags, nuint id, string text);
-    [DllImport("user32")] private static extern int TrackPopupMenu(nint menu, uint flags, int x, int y, int reserved, nint h, nint rect);
 }

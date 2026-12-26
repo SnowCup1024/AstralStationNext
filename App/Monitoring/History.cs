@@ -76,6 +76,8 @@ internal sealed class History
         }
     }
 
+    public static string Format(TimeSpan span) => $"{(int)span.TotalHours:00}:{span.Minutes:00}:{span.Seconds:00}";
+
     public static TimeSpan Duration(IEnumerable<Interval> rows)
     {
         var end = DateTimeOffset.MinValue;

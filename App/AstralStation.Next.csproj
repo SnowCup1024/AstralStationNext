@@ -5,6 +5,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>AstralStation.Next</RootNamespace>
     <UseWinUI>true</UseWinUI>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <EnableMsixTooling Condition="'$(Configuration)' == 'Release'">true</EnableMsixTooling>

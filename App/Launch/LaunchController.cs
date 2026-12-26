@@ -7,10 +7,11 @@ internal sealed class LaunchController : IDisposable
     private readonly TaskBook book;
     public LaunchController(string? folder = null)
     {
-        book = new TaskBook(folder ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AstralStationNext"));
+        book = new TaskBook(folder ?? LocalData.Root);
+        if (folder is null && book.Error is null) tracking = new SessionWriter("launch");
     }
     private readonly CancellationTokenSource lifetime = new();
+    private readonly SessionWriter? tracking;
     public IReadOnlyList<GameTask> Items => book.Items;
     public event Action? Changed;
     public bool Busy { get; private set; }
@@ -86,7 +87,14 @@ internal sealed class LaunchController : IDisposable
                 token.ThrowIfCancellationRequested();
                 book.Save(Items.Select(t => t.Id == task.Id ? t with { Completed = t.Cycle(DateTime.Now) } : t));
                 Report("运行中");
-                while (await Task.Run(() => Running(task), token)) await Task.Delay(1000, token);
+                while (true)
+                {
+                    var snapshot = await Task.Run(() => ProcessScan.Read([task]), token);
+                    token.ThrowIfCancellationRequested();
+                    tracking?.Observe(snapshot, DateTimeOffset.Now);
+                    if (snapshot.Found.Count == 0 && snapshot.Uncertain.Count == 0) break;
+                    await Task.Delay(1000, token);
+                }
             }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -101,34 +109,9 @@ internal sealed class LaunchController : IDisposable
 
     private static bool Running(GameTask task)
     {
-        using var self = Process.GetCurrentProcess();
-        int session = self.SessionId;
-        bool unknown = false;
-        foreach (string name in task.Processes)
-        {
-            var candidates = Process.GetProcessesByName(name);
-            try
-            {
-                foreach (var process in candidates)
-                {
-                    try
-                    {
-                        if (process.SessionId != session || process.HasExited) continue;
-                        if (string.Equals(Path.GetFileName(task.File), name + ".exe", StringComparison.OrdinalIgnoreCase))
-                        {
-                            var path = process.MainModule?.FileName;
-                            if (path is null) { unknown = true; continue; }
-                            if (!string.Equals(path, task.File, StringComparison.OrdinalIgnoreCase)) continue;
-                        }
-                        return true;
-                    }
-                    catch (InvalidOperationException) { }
-                    catch (System.ComponentModel.Win32Exception) { unknown = true; }
-                }
-            }
-            finally { foreach (var process in candidates) process.Dispose(); }
-        }
-        if (unknown) throw new IOException("无法确认进程身份");
+        var snapshot = ProcessScan.Read([task]);
+        if (snapshot.Found.Count != 0) return true;
+        if (snapshot.Uncertain.Count > 0) throw new IOException("无法确认进程身份");
         return false;
     }
 
@@ -151,6 +134,7 @@ internal sealed class LaunchController : IDisposable
     public void Dispose()
     {
         lifetime.Cancel();
+        tracking?.Stop();
         lifetime.Dispose();
         book.Dispose();
     }

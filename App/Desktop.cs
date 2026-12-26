@@ -43,7 +43,7 @@ internal sealed class Desktop : IDisposable
             if (Settings.Login || Settings.Monitor) Login(Settings);
             if (Settings.Monitor) MonitorWorker.Apply(true);
         }
-        catch (Exception ex) { Error = ex.Message; }
+        catch (Exception ex) { Error = ex.Message; Journal.Error("桌面", "初始化失败", ex); }
     }
 
     public void Save(Preferences next)
@@ -54,15 +54,17 @@ internal sealed class Desktop : IDisposable
             SetTray(next.Tray);
             Login(next);
             next.Save();
-            if (next.Monitor || old.Monitor) MonitorWorker.Apply(next.Monitor);
+            if (next.Monitor || old.Monitor) MonitorWorker.Apply(next.Monitor, next.Monitor && !old.Monitor);
             Settings = next;
+            Journal.Info("设置", $"监测 {next.Monitor} · 独立监测项 {next.Extra.Length} · 登录 {next.Login} · 托盘 {next.Tray} · 关闭收起 {next.CloseToTray} · 自动退出 {next.AutoExit}");
             Error = null;
         }
         catch (Exception ex)
         {
             Error = ex.Message;
+            Journal.Error("设置", "变更失败", ex);
             try { old.Save(); Login(old); SetTray(old.Tray); MonitorWorker.Apply(old.Monitor); }
-            catch (Exception rollback) { Error += " · " + rollback.Message; }
+            catch (Exception rollback) { Error += " · " + rollback.Message; Journal.Error("设置", "撤销失败", rollback); }
         }
     }
 
@@ -119,7 +121,7 @@ internal sealed class Desktop : IDisposable
                 return 0;
             }
         }
-        catch (Exception ex) { Error = ex.Message; window.DispatcherQueue.TryEnqueue(Restore); }
+        catch (Exception ex) { Error = ex.Message; Journal.Error("托盘", "窗口消息处理失败", ex); window.DispatcherQueue.TryEnqueue(Restore); }
         return DefSubclassProc(h, message, w, l);
     }
 

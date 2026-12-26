@@ -90,6 +90,7 @@ internal static class Recommendations
             try
             {
                 var matches = await Task.Run(() => Scan(path is null ? Roots() : [path]));
+                Journal.Info("游戏识别", $"识别到 {matches.Length} 项");
                 foreach (var task in matches.Where(t => known.Add(t.File)))
                 {
                     var info = new StackPanel { Spacing = 3, MaxWidth = 338 };
@@ -104,7 +105,7 @@ internal static class Recommendations
                 note.Visibility = options.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 dialog.IsPrimaryButtonEnabled = options.Any(c => c.IsChecked == true);
             }
-            catch (Exception) { note.Text = "查找失败"; }
+            catch (Exception ex) { note.Text = "查找失败"; Journal.Error("游戏识别", note.Text, ex); }
             finally { browse.IsEnabled = true; }
         }
         dialog.Opened += async (_, _) => await Find(null);

@@ -29,14 +29,21 @@ internal sealed class LaunchController : IDisposable
         if (!Writable) return;
         var copy = Items.ToList();
         if (!edit(copy)) return;
-        try { book.Save(copy); Notice = null; }
-        catch (Exception ex) { Notice = "保存失败 · " + ex.Message; }
+        try
+        {
+            int difference = copy.Count - Items.Count;
+            book.Save(copy);
+            Notice = null;
+            Journal.Info("任务库", difference > 0 ? $"添加 {difference} 项" : difference < 0 ? $"移除 {-difference} 项" : "任务已更新");
+        }
+        catch (Exception ex) { Notice = "保存失败 · " + ex.Message; Journal.Error("任务库", "保存失败", ex); }
         Changed?.Invoke();
     }
 
     public void Pause()
     {
         Paused = !Paused;
+        Journal.Info("启动安排", Paused ? "暂停" : "继续");
         Changed?.Invoke();
     }
 
@@ -52,6 +59,7 @@ internal sealed class LaunchController : IDisposable
         var token = lifetime.Token;
         Busy = true;
         QueueMode = single is null;
+        Journal.Info("启动安排", QueueMode ? "开始安排" : "手动启动");
         bool finished = false;
         Notice = null;
         try
@@ -77,6 +85,7 @@ internal sealed class LaunchController : IDisposable
                 if (!present)
                 {
                     Start(task);
+                    Journal.Info("启动安排", $"发起启动 · {task.Id:N}");
                     Report("等待进程");
                     var clock = Stopwatch.StartNew();
                     do
@@ -89,6 +98,7 @@ internal sealed class LaunchController : IDisposable
                 token.ThrowIfCancellationRequested();
                 book.Save(Items.Select(t => t.Id == task.Id ? t with { Completed = t.Cycle(DateTime.Now) } : t));
                 Report("运行中");
+                Journal.Info("启动安排", $"已确认运行 · {task.Id:N}");
                 while (true)
                 {
                     var snapshot = await Task.Run(() => ProcessScan.Read([task]), token);
@@ -100,14 +110,22 @@ internal sealed class LaunchController : IDisposable
             }
             finished = QueueMode && queue.Length > 0 && Items.Where(t => t.Scheduled).All(t => t.Done);
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception ex) { Notice = ex.Message; }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { Journal.Info("启动安排", "停止等待"); }
+        catch (Exception ex)
+        {
+            Notice = ex.Message;
+            Journal.Error("启动安排", ex is TimeoutException ? "进程检测超时" : "执行失败", ex);
+        }
         finally
         {
             Busy = QueueMode = Paused = false;
             Current = null;
             Report("");
-            if (finished && !token.IsCancellationRequested) PlanFinished?.Invoke();
+            if (finished && !token.IsCancellationRequested)
+            {
+                Journal.Info("启动安排", "安排完成");
+                PlanFinished?.Invoke();
+            }
         }
     }
 
@@ -138,7 +156,8 @@ internal sealed class LaunchController : IDisposable
     public void Dispose()
     {
         lifetime.Cancel();
-        tracking?.Stop();
+        try { tracking?.Stop(); }
+        catch (Exception ex) { Journal.Error("运行记录", "保存退出状态失败", ex); }
         lifetime.Dispose();
         book.Dispose();
     }

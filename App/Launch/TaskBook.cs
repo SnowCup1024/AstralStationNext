@@ -45,7 +45,7 @@ internal sealed class TaskBook : IDisposable
         catch (Exception ex)
         {
             Error = lease is null ? "任务库被占用或无法访问" : "任务库读取失败";
-            System.Diagnostics.Debug.WriteLine(ex);
+            Journal.Error("任务库", Error, ex);
         }
     }
 

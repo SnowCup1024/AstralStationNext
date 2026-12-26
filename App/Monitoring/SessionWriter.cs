@@ -26,7 +26,11 @@ internal sealed class SessionWriter(string channel)
         }
         foreach (var o in snapshot.Found)
         {
-            if (active.TryAdd(o.Key, new(o.Key, o.Name, o.File, o.Reset, now, now, Guid.NewGuid()))) dirty = true;
+            if (active.TryAdd(o.Key, new(o.Key, o.Name, o.File, o.Reset, now, now, Guid.NewGuid())))
+            {
+                dirty = true;
+                Journal.Info("运行记录", $"开始记录 · {o.Key}");
+            }
         }
         if (dirty || active.Count > 0 && now - saved >= TimeSpan.FromSeconds(10)) Save(now);
     }
@@ -35,6 +39,7 @@ internal sealed class SessionWriter(string channel)
     {
         LocalData.Write(FormattableString.Invariant($"History/{value.Day:yyyy-MM}/{value.Id:N}.json"), value);
         active!.Remove(value.Key);
+        Journal.Info("运行记录", $"结束记录 · {value.Key} · {(int)(value.End-value.Start).TotalSeconds} 秒");
         dirty = true;
     }
 

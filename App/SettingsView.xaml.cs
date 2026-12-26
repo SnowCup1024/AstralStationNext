@@ -42,8 +42,15 @@ public sealed partial class SettingsView : UserControl
         catch (Exception ex) { StorageFailure(ex); }
     }
 
+    private async void ViewLogs(object sender, RoutedEventArgs args)
+    {
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "运行日志", Content = new LogViewer(), CloseButtonText = "关闭" };
+        await dialog.ShowAsync();
+    }
+
     private void StorageFailure(Exception ex)
     {
+        Journal.Error("数据", "目录操作失败", ex);
         StorageError.Text = ex.Message;
         StorageError.Visibility = Visibility.Visible;
     }
@@ -62,11 +69,13 @@ public sealed partial class SettingsView : UserControl
             available = latest?.Number > typeof(App).Assembly.GetName().Version!.Build ? latest : null;
             string result = latest is null ? "暂无发布版本" : available is null ? "已是最新版本" : $"发现 Alpha{available.Number}";
             Status.Text = $"{App.Version}   ·   {result}";
+            Journal.Info("更新", result);
             if (available is not null) Copy.Visibility = Visibility.Visible;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
         {
             Status.Text = $"{App.Version}   ·   检查失败，请稍后重试";
+            Journal.Error("更新", "检查失败", ex);
         }
         finally { Check.IsEnabled = true; }
     }

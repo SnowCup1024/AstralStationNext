@@ -72,6 +72,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Click="OpenFolder" Content="数据目录" CornerRadius="8"/>
                     <Button Click="OpenFolder" Tag="Logs" Content="日志目录" CornerRadius="8"/>
+                    <Button Click="ViewLogs" Content="查看日志" CornerRadius="8"/>
                 </StackPanel>
                 <TextBlock x:Name="StorageError" Visibility="Collapsed" Foreground="#A13237" TextWrapping="Wrap"/>
             </StackPanel>

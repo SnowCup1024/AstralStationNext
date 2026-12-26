@@ -58,7 +58,7 @@ public sealed partial class TaskEditor : UserControl
                 Suggest();
             }
         }
-        catch (Exception) { ShowError("无法打开文件选择器"); }
+        catch (Exception ex) { Journal.Error("任务编辑", "选择文件失败", ex); ShowError("无法打开文件选择器"); }
     }
 
     private async void PickFolder(object sender, RoutedEventArgs e)
@@ -70,7 +70,7 @@ public sealed partial class TaskEditor : UserControl
             picker.FileTypeFilter.Add("*");
             if (await picker.PickSingleFolderAsync() is { } folder) Folder.Text = folder.Path;
         }
-        catch (Exception) { ShowError("无法打开目录选择器"); }
+        catch (Exception ex) { Journal.Error("任务编辑", "选择目录失败", ex); ShowError("无法打开目录选择器"); }
     }
 
     private async void ListProcesses(object sender, object args)
@@ -99,7 +99,7 @@ public sealed partial class TaskEditor : UserControl
             });
             FilterList();
         }
-        catch (Exception) { ShowError("无法读取进程"); }
+        catch (Exception ex) { Journal.Error("任务编辑", "读取进程失败", ex); ShowError("无法读取进程"); }
     }
 
     private void FilterChanged(object sender, TextChangedEventArgs e) => FilterList();

@@ -10,7 +10,11 @@ public partial class App : Application
     internal static string Version => typeof(App).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        UnhandledException += (_, e) => Journal.Error("界面", "未处理异常", e.Exception);
+        InitializeComponent();
+    }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {

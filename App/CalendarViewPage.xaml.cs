@@ -60,6 +60,7 @@ public sealed partial class CalendarViewPage : UserControl
             data = result;
             Error.Visibility = result.Skipped == 0 ? Visibility.Collapsed : Visibility.Visible;
             Error.Text = $"有 {result.Skipped} 份记录无法读取";
+            if (result.Skipped > 0) Journal.Warn("日历", Error.Text);
             RenderMonth(result.Rows.Select(r => r.Record.Day).ToHashSet());
             RenderDay(result.Rows.Where(r => r.Record.Day == date).OrderBy(r => r.Record.Start).ToList());
         }
@@ -67,6 +68,7 @@ public sealed partial class CalendarViewPage : UserControl
         {
             painted = default;
             Error.Text = ex.Message;
+            Journal.Error("日历", "加载失败", ex);
             Error.Visibility = Visibility.Visible;
         }
         finally

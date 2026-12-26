@@ -14,10 +14,15 @@ internal static class Program
             return;
         }
         WinRT.ComWrappersSupport.InitializeComWrappers();
+        using var activate = new EventWaitHandle(false, EventResetMode.AutoReset,
+            @"Local\AstralStation.Next.Activate", out bool first);
+        if (!first) { activate.Set(); return; }
+        Activation = activate;
         Application.Start(_ =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
             new App();
         });
     }
+    internal static EventWaitHandle Activation { get; private set; } = null!;
 }

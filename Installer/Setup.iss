@@ -31,6 +31,10 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 [Icons]
 Name: "{userprograms}\星间驿站 Next"; Filename: "{app}\AstralStation.Next.exe"
 
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "AstralStation.Next"; ValueType: none; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "AstralStation.Next.Monitor"; ValueType: none; Flags: uninsdeletevalue
+
 [Code]
 function NextButtonClick(CurPageID: Integer): Boolean;
 var

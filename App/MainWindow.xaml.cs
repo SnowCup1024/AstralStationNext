@@ -8,6 +8,7 @@ namespace AstralStation.Next;
 public sealed partial class MainWindow : Window
 {
     private Button? selected;
+    internal Desktop Desktop { get; }
 
     public MainWindow()
     {
@@ -29,6 +30,8 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
         AppWindow.TitleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 35, 37, 52);
         var controller = new LaunchController();
+        Desktop = new Desktop(this);
+        Closed += (_, _) => Desktop.Dispose();
         Closed += (_, _) => controller.Dispose();
         Action launch = null!;
         bool library = false;

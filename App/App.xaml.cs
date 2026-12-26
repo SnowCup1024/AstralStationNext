@@ -14,7 +14,10 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        window = new MainWindow();
+        var main = new MainWindow();
+        window = main;
         window.Activate();
+        if (Environment.GetCommandLineArgs().Contains("--login") && main.Desktop.HasTray)
+            main.AppWindow.Hide();
     }
 }

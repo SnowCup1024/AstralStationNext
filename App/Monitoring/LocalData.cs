@@ -5,6 +5,10 @@ namespace AstralStation.Next;
 internal sealed record Preferences
 {
     public bool Monitor { get; init; }
+    public bool Login { get; init; }
+    public bool Tray { get; init; }
+    public bool CloseToTray { get; init; }
+    public bool AutoExit { get; init; }
     public GameTask[] Extra { get; init; } = [];
     public static Preferences Read() => LocalData.Read<Preferences>("settings.json") ?? new();
     public void Save() => LocalData.Write("settings.json", this);

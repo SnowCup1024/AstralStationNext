@@ -31,7 +31,28 @@
                     <TextBlock x:Name="Greeting" FontSize="32" Foreground="{StaticResource Ink}" FontWeight="SemiBold"/>
                 </StackPanel>
             </Grid>
-            <StackPanel x:Name="Shortcuts" Spacing="12"/>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                <Button x:Name="Schedule" Style="{StaticResource Rail}" Height="94" CornerRadius="16" Background="#F5F5FC" Padding="20,0" HorizontalContentAlignment="Stretch">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <FontIcon Glyph="&#xE768;" Foreground="{StaticResource Iris}"/>
+                        <StackPanel Grid.Column="1" Spacing="5">
+                            <TextBlock Text="启动安排" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                            <TextBlock x:Name="Progress"/>
+                        </StackPanel>
+                        <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="13"/>
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1" x:Name="Library" Style="{StaticResource Rail}" Height="94" CornerRadius="16" Background="#F2F7FA" Padding="20,0" HorizontalContentAlignment="Stretch">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                        <FontIcon Glyph="&#xE8B7;" Foreground="#317F84"/>
+                        <StackPanel Grid.Column="1" Spacing="5">
+                            <TextBlock Text="任务库" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                            <TextBlock x:Name="Total"/>
+                        </StackPanel>
+                        <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="13"/>
+                    </Grid>
+                </Button>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

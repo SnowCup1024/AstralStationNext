@@ -17,13 +17,32 @@ public sealed partial class MainWindow : Window
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id,
             Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
         double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96d;
+        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = Math.Min(area.Width, (int)(790 * scale));
+            presenter.PreferredMinimumHeight = Math.Min(area.Height, (int)(530 * scale));
+        }
         int width = Math.Min(area.Width, (int)(1080 * scale));
         int height = Math.Min(area.Height, (int)(730 * scale));
         AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - width) / 2,
             area.Y + (area.Height - height) / 2, width, height));
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
         AppWindow.TitleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 35, 37, 52);
-        var home = Add(Menu, "首页", "\uE80F", () => new Home());
+        var controller = new LaunchController();
+        Closed += (_, _) => controller.Dispose();
+        Action launch = null!;
+        bool library = false;
+        var home = Add(Menu, "首页", "\uE80F", () => new Home(controller, showLibrary =>
+        {
+            library = showLibrary;
+            launch();
+        }));
+        launch = Add(Menu, "启动管理", "\uE768", () =>
+        {
+            var view = new LaunchView(controller, library);
+            library = false;
+            return view;
+        });
         Add(Footer, "设置", "\uE713", () => new SettingsView());
         Add(Footer, "关于", "\uE946", () => new AboutView());
         home();

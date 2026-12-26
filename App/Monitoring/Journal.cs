@@ -35,6 +35,11 @@ internal static class Journal
         string frames = string.Join(" > ", new System.Diagnostics.StackTrace(cause, false).GetFrames()
             .Select(frame => frame.GetMethod()).Where(m => m?.DeclaringType?.Namespace == typeof(Journal).Namespace)
             .Take(5).Select(m => $"{m!.DeclaringType!.Name}.{m.Name}"));
+        if (cause.GetType().Name == "XamlParseException")
+        {
+            var property = Regex.Match(cause.Message, @"\bMicrosoft\.UI\.Xaml\.[A-Za-z0-9_.]{1,150}\b");
+            if (property.Success) message += " · " + property.Value;
+        }
         Write("错误", area, message, $"{cause.GetType().Name} 0x{cause.HResult:X8} {frames}");
     }
 

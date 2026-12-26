@@ -1,0 +1,52 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Windows.Graphics;
+
+namespace AstralStation.Next;
+
+public sealed partial class MainWindow : Window
+{
+    private Button? selected;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(DragRegion);
+        var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id,
+            Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
+        double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96d;
+        int width = Math.Min(area.Width, (int)(1080 * scale));
+        int height = Math.Min(area.Height, (int)(730 * scale));
+        AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - width) / 2,
+            area.Y + (area.Height - height) / 2, width, height));
+        AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
+        AppWindow.TitleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 35, 37, 52);
+        var home = Add(Menu, "首页", "\uE80F", () => new Home());
+        home();
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint hwnd);
+
+    private Action Add(Panel group, string name, string glyph, Func<FrameworkElement> create)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
+        row.Children.Add(new FontIcon { Glyph = glyph, FontSize = 17 });
+        row.Children.Add(new TextBlock { Text = name, FontSize = 15 });
+        var button = new Button { Content = row, Style = (Style)Application.Current.Resources["Rail"] };
+        group.Children.Add(button);
+        void Navigate()
+        {
+            selected?.ClearValue(Control.BackgroundProperty);
+            selected?.ClearValue(Control.ForegroundProperty);
+            selected = button;
+            button.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 231, 230, 252));
+            button.Foreground = (Brush)Application.Current.Resources["Iris"];
+            Surface.Content = create();
+        }
+        button.Click += (_, _) => Navigate();
+        return Navigate;
+    }
+}

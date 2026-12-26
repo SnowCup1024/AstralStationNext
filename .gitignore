@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.build/
+.vs/
+*.user
+*.exe
+*.msi
+*.zip
+*.msix
+*.msixbundle
+*.pdb
+*.dll

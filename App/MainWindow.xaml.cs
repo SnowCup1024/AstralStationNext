@@ -18,7 +18,6 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
         double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96d;
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "App.ico"));
-        VersionLabel.Text = App.Version;
         void UpdateLimits(double dpi)
         {
             if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
@@ -73,8 +72,8 @@ public sealed partial class MainWindow : Window
     {
         if (!Desktop.Settings.AutoExit || controller.Error != null || Surface.XamlRoot is null) return;
         Desktop.Restore();
-        int remaining = 15;
-        var prompt = new ContentDialog { Title = "任务已完成", Content = "15 秒后退出",
+        int remaining = Math.Clamp(Desktop.Settings.ExitSeconds, 1, 3600);
+        var prompt = new ContentDialog { Title = "任务已完成", Content = $"{remaining} 秒后退出",
             XamlRoot = Surface.XamlRoot, CloseButtonText = "保持打开" };
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         timer.Tick += (_, _) =>

@@ -9,24 +9,9 @@ public sealed partial class SettingsView : UserControl
     internal SettingsView(Desktop desktop, LaunchController controller)
     {
         InitializeComponent();
-        Status.Text = $"当前版本 {App.Version}";
+        Status.Text = "";
         GameVisual.BindPath(DataPath, LocalData.Root);
         Configure(desktop, controller);
-    }
-
-    private async void CopyPath(object sender, RoutedEventArgs args)
-    {
-        try
-        {
-            StorageError.Visibility = Visibility.Collapsed;
-            var data = new DataPackage();
-            data.SetText(LocalData.Root);
-            Clipboard.SetContent(data);
-            CopyGlyph.Glyph = "\uE73E";
-            await Task.Delay(1200);
-            CopyGlyph.Glyph = "\uE8C8";
-        }
-        catch (Exception ex) { StorageFailure(ex); }
     }
 
     private void OpenFolder(object sender, RoutedEventArgs args)
@@ -61,19 +46,19 @@ public sealed partial class SettingsView : UserControl
         Check.IsEnabled = false;
         Copy.Visibility = Visibility.Collapsed;
         Copy.Content = "复制发布链接";
-        Status.Text = $"{App.Version}（正在检查…）";
+        Status.Text = $"正在检查…";
         try
         {
             var latest = await UpdateService.LatestAsync();
             available = latest?.Number > typeof(App).Assembly.GetName().Version!.Build ? latest : null;
             string result = latest is null ? "暂无发布版本" : available is null ? "已是最新版本" : $"发现 Alpha{available.Number}";
-            Status.Text = $"{App.Version}（{result}）";
+            Status.Text = $"{result}";
             Journal.Info("更新", result);
             if (available is not null) Copy.Visibility = Visibility.Visible;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
         {
-            Status.Text = $"{App.Version}（检查失败，请稍后重试）";
+            Status.Text = $"检查失败，请稍后重试";
             Journal.Error("更新", "检查失败", ex);
         }
         finally { Check.IsEnabled = true; }

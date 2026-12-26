@@ -17,6 +17,8 @@ public sealed partial class SettingsView
             Grid.SetColumnSpan(AddCommands, stack ? 2 : 1);
             AddCommands.Margin = new(0, stack ? 8 : 0, 0, 0);
         };
+        Closing.ItemsSource = ["退出应用","收至托盘"];
+        After.ItemsSource = ["保持打开","倒计时退出"];
         bool syncing = false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         timer.Tick += (_, _) => ReadHealth();
@@ -48,6 +50,8 @@ public sealed partial class SettingsView
             Closing.IsEnabled = s.Tray;
             Closing.SelectedIndex = s.Tray && s.CloseToTray ? 1 : 0;
             After.SelectedIndex = s.AutoExit ? 1 : 0;
+            ExitRow.Visibility = s.AutoExit ? Visibility.Visible : Visibility.Collapsed;
+            Seconds.Value = Math.Clamp(s.ExitSeconds,1,3600);
             SaveError.Text = desktop.Error ?? "";
             SaveError.Visibility = desktop.Error is null ? Visibility.Collapsed : Visibility.Visible;
             ReadHealth();
@@ -60,6 +64,7 @@ public sealed partial class SettingsView
             if (syncing) return;
             desktop.Save(desktop.Settings with
             {
+                ExitSeconds = double.IsInteger(Seconds.Value) ? (int)Math.Clamp(Seconds.Value,1,3600) : 15,
                 Monitor = Tracking.IsOn, Login = Login.IsOn, Tray = Tray.IsOn,
                 CloseToTray = Tray.IsOn && Closing.SelectedIndex == 1, AutoExit = After.SelectedIndex == 1
             });
@@ -101,6 +106,7 @@ public sealed partial class SettingsView
                 SetExtra(desktop.Settings.Extra.Where(t => t.Id != target.Id).Append(target with { Reset = time.Time }));
         }
 
+        Seconds.ValueChanged += (_, _) => Update();
         Tracking.Toggled += (_, _) => Update();
         Tray.Toggled += (_, _) => Update();
         Login.Toggled += (_, _) => Update();

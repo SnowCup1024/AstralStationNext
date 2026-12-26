@@ -8,7 +8,6 @@
             <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="14,0,0,0">
                 <Image Source="ms-appx:///Assets/App.png" Width="20" Height="20"/>
                 <TextBlock Text="星间驿站 Next" FontSize="13" VerticalAlignment="Center"/>
-                <TextBlock x:Name="VersionLabel" FontSize="12" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
         </Grid>
         <NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="Auto"

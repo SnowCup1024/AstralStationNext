@@ -8,6 +8,7 @@ internal sealed record Preferences
     public bool Login { get; init; }
     public bool Tray { get; init; }
     public bool CloseToTray { get; init; }
+    public int ExitSeconds { get; init; } = 15;
     public bool AutoExit { get; init; }
     public GameTask[] Extra { get; init; } = [];
     public static Preferences Read() => LocalData.Read<Preferences>("settings.json") ?? new();

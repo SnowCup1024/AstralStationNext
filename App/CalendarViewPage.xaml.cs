@@ -28,8 +28,8 @@ public sealed partial class CalendarViewPage : UserControl
         {
             bool narrow = ActualWidth < 700;
             Daily.BorderThickness = narrow ? new(0,1,0,0) : new(1,0,0,0);
-            Daily.Padding = narrow ? new(0,12,0,0) : new(20,0,0,0);
-            MonthPanel.Margin = narrow ? new(0) : new(0,0,20,0);
+            Daily.Padding = narrow ? new(0,12,0,0) : new(12,0,0,0);
+            MonthPanel.Margin = narrow ? new(0) : new(0,0,12,0);
             Grid.SetRow(Daily, narrow ? 1 : 0);
             Grid.SetColumn(Daily, narrow ? 0 : 1);
             Grid.SetColumnSpan(Daily, narrow ? 2 : 1);
@@ -133,7 +133,7 @@ public sealed partial class CalendarViewPage : UserControl
         int count = DateTime.DaysInMonth(start.Year, start.Month);
         int weeks = (offset + count + 6) / 7;
         for (int week = 5; week <= 6; week++)
-            Days.RowDefinitions[week].Height = week <= weeks ? new(38) : GridLength.Auto;
+            Days.RowDefinitions[week].Height = week <= weeks ? new(33) : GridLength.Auto;
         Days.Children.Clear();
         void Put(FrameworkElement element, int i)
         {

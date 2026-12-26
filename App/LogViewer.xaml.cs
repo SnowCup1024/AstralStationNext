@@ -12,6 +12,7 @@ public sealed partial class LogViewer : UserControl
     public LogViewer()
     {
         InitializeComponent();
+        Level.ItemsSource = ["全部级别","信息","警告","错误"];
         Dates.ItemsSource = Enumerable.Range(0, 30).Select(i => DateTime.Today.AddDays(-i).ToString("yyyy-MM-dd")).ToList();
         Dates.SelectedIndex = 0;
         Dates.SelectionChanged += (_, _) => Load();

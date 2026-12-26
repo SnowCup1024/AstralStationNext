@@ -14,10 +14,11 @@ public sealed partial class LaunchView
             controller.Change(list => { list.AddRange(selected); return true; });
     }
 
-    private async Task Edit(GameTask? task)
+    private async Task Edit(GameTask? task, string? file = null)
     {
         if (!controller.Writable) return;
         var editor = new TaskEditor(task);
+        if (file != null) editor.Seed(file);
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot, Title = task is null ? "添加任务" : "编辑任务",
@@ -44,7 +45,11 @@ public sealed partial class LaunchView
     {
         var button = (Button)sender;
         if (button.DataContext is not Entry row) return;
-        var task = row.Task;
+        ShowActions(button,row.Task);
+    }
+
+    private void ShowActions(FrameworkElement button, GameTask task)
+    {
         var menu = new MenuFlyout();
         void Option(string label, Action action, bool enabled = true)
         {
@@ -59,6 +64,8 @@ public sealed partial class LaunchView
             list[index] = next;
             return true;
         });
+        Option("复制路径", () => CopyPath(task));
+        Option("打开所在目录", () => Folder(task));
         Option("立即启动", () => _ = controller.RunAsync(task));
         Option("编辑任务", async () => await Edit(task));
         Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
@@ -66,20 +73,10 @@ public sealed partial class LaunchView
         if (library)
         {
             int index = controller.Items.ToList().IndexOf(task);
-            void Move(int offset) => controller.Change(list =>
-            {
-                list.RemoveAt(index);
-                list.Insert(index + offset, task);
-                return true;
-            });
-            Option("上移", () => Move(-1), index > 0);
-            Option("下移", () => Move(1), index + 1 < controller.Items.Count);
-            Option("删除任务", async () =>
-            {
-                var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = "删除任务？", Content = task.Name,
-                    PrimaryButtonText = "删除", CloseButtonText = "取消", DefaultButton = ContentDialogButton.Close };
-                if (await dialog.ShowAsync() == ContentDialogResult.Primary) controller.Change(list => list.Remove(task));
-            });
+            Option("复制任务", () => Duplicate(task));
+            Option("上移", () => Move(task,-1), index > 0);
+            Option("下移", () => Move(task,1), index >= 0 && index + 1 < controller.Items.Count);
+            Option("删除任务", async () => await Delete(task));
         }
         menu.ShowAt(button);
     }

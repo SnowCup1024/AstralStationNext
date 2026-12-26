@@ -16,6 +16,7 @@ public sealed partial class LaunchView : UserControl
         this.controller = controller;
         this.library = library;
         InitializeComponent();
+        ConfigureLibrary();
         Tabs.SelectedItem = Tabs.Items[library ? 1 : 0];
         Tabs.SelectionChanged += (_, _) =>
         {
@@ -68,7 +69,14 @@ public sealed partial class LaunchView : UserControl
         Caption.Foreground = complete ? brush : (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
         Run.IsEnabled = controller.QueueMode || (controller.Writable && done < items.Count);
         Run.Content = controller.QueueMode ? controller.Paused ? "继续安排" : "暂停安排" : "开始安排";
-        Rows.ItemsSource = items.Select((t, i) => new Entry($"{i+1:00}", t, Detail(t))).ToList();
+        Rows.CanReorderItems = Rows.CanDragItems = library && controller.Writable;
+        var entries = items.Select((t, i) => new Entry($"{i+1:00}", t, Detail(t))).ToList();
+        if (!entries.SequenceEqual(Rows.Items.Cast<Entry>()))
+        {
+            var id = (Rows.SelectedItem as Entry)?.Task.Id;
+            Rows.ItemsSource = new System.Collections.ObjectModel.ObservableCollection<Entry>(entries);
+            Rows.SelectedItem = entries.FirstOrDefault(e => e.Task.Id == id);
+        }
         Empty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         EmptyIcon.Glyph = library ? "\uE8B7" : "\uE8FD";
         EmptyTitle.Text = library ? "任务库为空" : "暂无启动任务";

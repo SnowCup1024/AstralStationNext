@@ -47,7 +47,7 @@
                 <Button Style="{StaticResource ActionButton}" x:Name="Run" Click="RunPlan" HorizontalAlignment="Center"/>
             </StackPanel>
             <Grid Grid.Column="1" x:Name="ListArea" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
-                <ListView x:Name="Rows" SelectionMode="None" HorizontalContentAlignment="Stretch" Padding="0">
+                <ListView x:Name="Rows" SelectionMode="Single" AllowDrop="True" HorizontalContentAlignment="Stretch" Padding="0">
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -56,7 +56,7 @@
                     </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14" Padding="0,8">
+                            <Grid RightTapped="ContextRow" DoubleTapped="DoubleRow" Background="Transparent" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14" Padding="0,8">
                                 <TextBlock Text="{Binding Number}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
                                 <Grid Grid.Column="1" Width="44" Height="44" CornerRadius="9">
                                     <FontIcon Glyph="&#xE7FC;" FontSize="21" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>

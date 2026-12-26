@@ -41,6 +41,8 @@ public sealed partial class TaskEditor : UserControl
         suggestedProcess = Path.GetFileNameWithoutExtension(original.File);
     }
 
+    internal void Seed(string path) { Target.Text = path; Suggest(); }
+
     private void FillDefaults(object sender, RoutedEventArgs e) => Suggest();
 
     private void Suggest()

@@ -56,6 +56,25 @@
                     </ComboBox>
                 </Grid>
             </StackPanel>
+            <StackPanel Padding="22,20" Spacing="14" Background="#FBF7F2" CornerRadius="16">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Grid Width="40" Height="40" CornerRadius="13" Background="#F8EAD7">
+                        <FontIcon Glyph="&#xE8B7;" FontSize="19" Foreground="#935715"/>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="本地数据与日志" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                        <TextBlock x:Name="DataPath" FontSize="12" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Click="CopyPath" AutomationProperties.Name="复制路径" ToolTipService.ToolTip="复制路径" Background="Transparent" BorderThickness="0">
+                        <FontIcon x:Name="CopyGlyph" Glyph="&#xE8C8;" FontSize="16"/>
+                    </Button>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="OpenFolder" Content="数据目录" CornerRadius="8"/>
+                    <Button Click="OpenFolder" Tag="Logs" Content="日志目录" CornerRadius="8"/>
+                </StackPanel>
+                <TextBlock x:Name="StorageError" Visibility="Collapsed" Foreground="#A13237" TextWrapping="Wrap"/>
+            </StackPanel>
             <Grid Padding="22,21" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Background="#F6F7FC" CornerRadius="16">
                 <FontIcon Glyph="&#xE895;" FontSize="24" Foreground="{StaticResource Iris}"/>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">

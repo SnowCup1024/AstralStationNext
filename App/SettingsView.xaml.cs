@@ -10,7 +10,42 @@ public sealed partial class SettingsView : UserControl
     {
         InitializeComponent();
         Status.Text = App.Version;
+        DataPath.Text = LocalData.Root;
+        ToolTipService.SetToolTip(DataPath, LocalData.Root);
         Configure(desktop, controller);
+    }
+
+    private async void CopyPath(object sender, RoutedEventArgs args)
+    {
+        try
+        {
+            StorageError.Visibility = Visibility.Collapsed;
+            var data = new DataPackage();
+            data.SetText(LocalData.Root);
+            Clipboard.SetContent(data);
+            CopyGlyph.Glyph = "\uE73E";
+            await Task.Delay(1200);
+            CopyGlyph.Glyph = "\uE8C8";
+        }
+        catch (Exception ex) { StorageFailure(ex); }
+    }
+
+    private void OpenFolder(object sender, RoutedEventArgs args)
+    {
+        try
+        {
+            StorageError.Visibility = Visibility.Collapsed;
+            string path = ((Button)sender).Tag is "Logs" ? Path.Combine(LocalData.Root, "Logs") : LocalData.Root;
+            Directory.CreateDirectory(path);
+            using var folder = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex) { StorageFailure(ex); }
+    }
+
+    private void StorageFailure(Exception ex)
+    {
+        StorageError.Text = ex.Message;
+        StorageError.Visibility = Visibility.Visible;
     }
 
     private Update? available;

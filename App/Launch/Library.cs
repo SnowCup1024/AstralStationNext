@@ -62,7 +62,7 @@ public sealed partial class LaunchView
     {
         if (!library || ((FrameworkElement)sender).DataContext is not Entry row) return;
         e.Handled = true;
-        await Edit(row.Task);
+        if (controller.Current != row.Task.Id || controller.Waiting) await Edit(row.Task);
     }
 
     private async void Keys(object sender, KeyRoutedEventArgs e)
@@ -76,6 +76,7 @@ public sealed partial class LaunchView
         else if (e.Key == VirtualKey.Application) ShowActions(Rows,t);
         else if (ctrl && e.Key == VirtualKey.C) CopyPath(t);
         else if (!library || !controller.Writable) e.Handled = false;
+        else if (controller.Current == t.Id && !controller.Waiting) return;
         else if (e.Key is VirtualKey.F2 or VirtualKey.Enter) await Edit(t);
         else if (e.Key == VirtualKey.Delete) await Delete(t);
         else if (ctrl && e.Key == VirtualKey.D) Duplicate(t);
@@ -103,7 +104,7 @@ public sealed partial class LaunchView
     });
     private void Duplicate(GameTask t) => controller.Change(list =>
     {
-        list.Add(t with { Id = Guid.NewGuid(), Name = t.Name+"（副本）", Scheduled = false, Completed = null });
+        list.Add(t with { Id = Guid.NewGuid(), Name = t.Name+"（副本）", Scheduled = false, Completed = null, Skipped = null });
         return true;
     });
     private async Task Delete(GameTask task)

@@ -9,6 +9,7 @@ public sealed partial class LaunchView : UserControl
     private readonly LaunchController controller;
     private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(10) };
     private bool library;
+    internal bool Managing => library;
     private string cycles = "";
 
     internal LaunchView(LaunchController controller, bool library)
@@ -67,8 +68,8 @@ public sealed partial class LaunchView : UserControl
         var brush = (Brush)Application.Current.Resources[complete ? "SystemFillColorSuccessBrush" : "AccentFillColorDefaultBrush"];
         Ring.Stroke = brush;
         Caption.Foreground = complete ? brush : (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-        Run.IsEnabled = controller.QueueMode || (controller.Writable && done < items.Count);
-        Run.Content = controller.QueueMode ? controller.Paused ? "继续安排" : "暂停安排" : "开始安排";
+        Run.IsEnabled = controller.Paused || controller.QueueMode || (controller.Writable && done < items.Count);
+        Run.Content = controller.Paused ? "继续安排" : controller.QueueMode ? "暂停安排" : "开始安排";
         Rows.CanReorderItems = Rows.CanDragItems = library && controller.Writable;
         var entries = items.Select((t, i) => new Entry($"{i+1:00}", t, Detail(t))).ToList();
         if (!entries.SequenceEqual(Rows.Items.Cast<Entry>()))
@@ -91,7 +92,7 @@ public sealed partial class LaunchView : UserControl
 
     private async void RunPlan(object sender, RoutedEventArgs e)
     {
-        if (controller.QueueMode) controller.Pause();
+        if (controller.QueueMode || controller.Paused) controller.Pause();
         else await controller.RunAsync();
     }
 

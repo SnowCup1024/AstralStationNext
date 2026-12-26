@@ -9,6 +9,9 @@ internal sealed record GameTask(string Name, string File, string[] Processes, Ti
     public bool Scheduled { get; init; } = true;
     public DateOnly? Completed { get; init; }
     public DateOnly Cycle(DateTime now) => DateOnly.FromDateTime(now - Reset);
+    public DateOnly? Skipped { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsSkipped => Skipped == Cycle(DateTime.Now);
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Done => Completed == Cycle(DateTime.Now);
 

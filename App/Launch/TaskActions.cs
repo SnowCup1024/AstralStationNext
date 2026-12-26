@@ -66,8 +66,13 @@ public sealed partial class LaunchView
         });
         Option("复制路径", () => CopyPath(task));
         Option("打开所在目录", () => Folder(task));
-        Option("立即启动", () => _ = controller.RunAsync(task));
-        Option("编辑任务", async () => await Edit(task));
+        Option(task.IsSkipped || controller.Failed(task) ? "重试" : "立即启动", () => _ = controller.RunAsync(task), !controller.Busy || controller.Waiting);
+        if (task.Scheduled && !task.Done && !task.IsSkipped) Option("跳过本周期", () => controller.Skip(task), controller.Current != task.Id || controller.Waiting);
+        Option("重置全部进度", async () => {
+            var confirm = new ContentDialog { XamlRoot = XamlRoot, Title = "暂停安排并重置全部进度？", PrimaryButtonText = "重置", CloseButtonText = "取消" };
+            if (await confirm.ShowAsync() == ContentDialogResult.Primary) controller.Reset();
+        });
+        Option("编辑任务", async () => await Edit(task), controller.Current != task.Id || controller.Waiting);
         Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
         Option(task.Scheduled ? "移出安排" : "加入安排", () => Replace(task with { Scheduled = !task.Scheduled }));
         if (library)

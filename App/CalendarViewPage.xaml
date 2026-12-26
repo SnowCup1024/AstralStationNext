@@ -5,8 +5,8 @@
         <TextBlock Text="运行日历" Style="{StaticResource Heading}"/>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="0" RowSpacing="14" Padding="0,0,10,8">
-                <StackPanel x:Name="MonthPanel" Width="296" VerticalAlignment="Top" Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                <StackPanel x:Name="MonthPanel" Width="308" VerticalAlignment="Top" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
                         <TextBlock x:Name="Month" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="5,0,0,0"/>
                         <Button Style="{StaticResource ActionButton}" Grid.Column="1" x:Name="GoToday" IsEnabled="False" Content="今天" Click="Today"/>
                         <Button Style="{StaticResource IconAction}" Grid.Column="2" x:Name="BackMonth" IsEnabled="False" Click="Previous" AutomationProperties.Name="上个月">
@@ -26,7 +26,7 @@
                         </StackPanel>
                         <StackPanel x:Name="Totals" Grid.Column="1" Spacing="2">
                             <TextBlock Text="当日总时长" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" FontSize="12"/>
-                            <TextBlock x:Name="Total" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular"/>
+                            <TextBlock x:Name="Total" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontWeight="Normal" Typography.NumeralAlignment="Tabular"/>
                         </StackPanel>
                     </Grid>
                     <TextBlock x:Name="Error" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Visibility="Collapsed"/>

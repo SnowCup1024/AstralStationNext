@@ -4,7 +4,7 @@
     <Grid RowDefinitions="Auto,*,Auto" MinWidth="360" RowSpacing="8">
         <Grid BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
             <SelectorBar x:Name="Modes" Margin="0,4,0,6">
-                <SelectorBarItem AutomationProperties.Name="任务信息">
+                <SelectorBarItem Margin="0,0,24,0" AutomationProperties.Name="任务信息">
                     <SelectorBarItem.Child><TextBlock Text="任务信息" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
                 </SelectorBarItem>
                 <SelectorBarItem AutomationProperties.Name="启动选项">
@@ -16,42 +16,42 @@
             <Grid Padding="0,0,10,0">
                 <Grid x:Name="Basics" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="9" ColumnSpacing="8">
                     <TextBlock Text="启动文件" VerticalAlignment="Center"/>
-                    <TextBox Grid.Column="1" x:Name="Target" PlaceholderText="程序、快捷方式或脚本" LostFocus="FillDefaults" AutomationProperties.Name="启动文件"/>
+                    <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Column="1" x:Name="Target" PlaceholderText="程序、快捷方式或脚本" LostFocus="FillDefaults" AutomationProperties.Name="启动文件"/>
                     <Button Style="{StaticResource IconAction}" Grid.Column="2" Click="PickFile" AutomationProperties.Name="选择启动文件" ToolTipService.ToolTip="选择启动文件">
                         <FontIcon Glyph="&#xE8E5;" FontSize="15"/>
                     </Button>
                     <TextBlock Grid.Row="1" Text="任务名称" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TitleField" MaxLength="120" AutomationProperties.Name="任务名称"/>
+                    <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TitleField" MaxLength="120" AutomationProperties.Name="任务名称"/>
                     <TextBlock Grid.Row="2" Text="监测进程" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="Names" PlaceholderText="Game.exe; Client.exe" AutomationProperties.Name="监测进程"/>
+                    <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Row="2" Grid.Column="1" x:Name="Names" PlaceholderText="Game.exe; Client.exe" AutomationProperties.Name="监测进程"/>
                     <Button Style="{StaticResource IconAction}" Grid.Row="2" Grid.Column="2" ToolTipService.ToolTip="选择进程" AutomationProperties.Name="选择进程">
                         <FontIcon Glyph="&#xE9D9;" FontSize="15"/>
                         <Button.Flyout>
                             <Flyout Opening="ListProcesses" x:Name="Chooser">
                                 <StackPanel Width="260" Spacing="8">
-                                    <TextBox PlaceholderText="搜索进程" x:Name="Filter" TextChanged="FilterChanged"/>
+                                    <TextBox CornerRadius="{StaticResource FieldRadius}" PlaceholderText="搜索进程" x:Name="Filter" TextChanged="FilterChanged"/>
                                     <ListView x:Name="Running" Height="184" IsItemClickEnabled="True" ItemClick="ChooseProcess" SelectionMode="None"/>
                                 </StackPanel>
                             </Flyout>
                         </Button.Flyout>
                     </Button>
                     <TextBlock Grid.Row="3" Text="每日重置" VerticalAlignment="Center"/>
-                    <TimePicker x:Name="Reset" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" ClockIdentifier="24HourClock" AutomationProperties.Name="每日重置时间"/>
+                    <TimePicker CornerRadius="{StaticResource FieldRadius}" x:Name="Reset" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" ClockIdentifier="24HourClock" AutomationProperties.Name="每日重置时间"/>
                     <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Include" Content="加入启动安排"/>
                 </Grid>
                 <Grid x:Name="Advanced" Visibility="Collapsed" RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="9" ColumnSpacing="8">
                     <TextBlock Text="启动参数" VerticalAlignment="Center"/>
-                    <TextBox Grid.Column="1" Grid.ColumnSpan="2" x:Name="Arguments" MaxLength="16000" AutomationProperties.Name="启动参数"/>
+                    <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Arguments" MaxLength="16000" AutomationProperties.Name="启动参数"/>
                     <TextBlock Grid.Row="1" Text="工作目录" VerticalAlignment="Center"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="Folder" PlaceholderText="启动文件所在目录" AutomationProperties.Name="工作目录"/>
+                    <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Row="1" Grid.Column="1" x:Name="Folder" PlaceholderText="启动文件所在目录" AutomationProperties.Name="工作目录"/>
                     <Button Style="{StaticResource IconAction}" Grid.Row="1" Grid.Column="2" Click="PickFolder" AutomationProperties.Name="选择工作目录" ToolTipService.ToolTip="选择工作目录">
                         <FontIcon Glyph="&#xE8E5;" FontSize="15"/>
                     </Button>
                     <TextBlock Grid.Row="2" Text="启动前等待" VerticalAlignment="Center"/>
-                    <NumberBox Grid.Row="2" Grid.Column="1" x:Name="Delay" Minimum="0" Maximum="3600" SpinButtonPlacementMode="Compact" AutomationProperties.Name="启动前等待秒数"/>
+                    <NumberBox CornerRadius="{StaticResource FieldRadius}" Grid.Row="2" Grid.Column="1" x:Name="Delay" Minimum="0" Maximum="3600" SpinButtonPlacementMode="Compact" AutomationProperties.Name="启动前等待秒数"/>
                     <TextBlock Grid.Row="2" Grid.Column="2" Text="秒" VerticalAlignment="Center"/>
                     <TextBlock Grid.Row="3" Text="检测超时" VerticalAlignment="Center"/>
-                    <NumberBox Grid.Row="3" Grid.Column="1" x:Name="Timeout" Minimum="1" Maximum="600" SpinButtonPlacementMode="Compact" AutomationProperties.Name="检测超时秒数"/>
+                    <NumberBox CornerRadius="{StaticResource FieldRadius}" Grid.Row="3" Grid.Column="1" x:Name="Timeout" Minimum="1" Maximum="600" SpinButtonPlacementMode="Compact" AutomationProperties.Name="检测超时秒数"/>
                     <TextBlock Grid.Row="3" Grid.Column="2" Text="秒" VerticalAlignment="Center"/>
                 </Grid>
             </Grid>

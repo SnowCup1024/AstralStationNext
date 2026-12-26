@@ -19,12 +19,12 @@ internal static class DailyRuns
         header.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
         var names = new StackPanel { Spacing = 4 };
         names.Children.Add(new TextBlock { Text = group.First().Record.Name, TextTrimming = TextTrimming.CharacterEllipsis,
-            FontSize = 15, Foreground = BrushFor("TextFillColorPrimaryBrush"), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            FontSize = 15, Foreground = BrushFor("TextFillColorPrimaryBrush"), FontWeight = Microsoft.UI.Text.FontWeights.Normal });
         names.Children.Add(GameVisual.PathLabel(group.Key));
         Grid.SetColumn(names, 1);
         header.Children.Add(names);
         var metrics = new StackPanel { Spacing = 3 };
-        metrics.Children.Add(new TextBlock { Text = History.Format(History.Duration(group)), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Right });
+        metrics.Children.Add(new TextBlock { Text = History.Format(History.Duration(group)), FontWeight = Microsoft.UI.Text.FontWeights.Normal, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Right });
         metrics.Children.Add(new TextBlock { Text = $"{group.Count()} 次运行", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right,
             Foreground = BrushFor("TextFillColorSecondaryBrush") });
         Grid.SetColumn(metrics, 2);
@@ -33,7 +33,7 @@ internal static class DailyRuns
         Grid.SetColumn(arrow, 3);
         header.Children.Add(arrow);
         var toggle = new Button { Content = header, Padding = new(6,8,6,8), Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
-            BorderThickness = new(0), CornerRadius = new(4), HorizontalAlignment = HorizontalAlignment.Stretch,
+            BorderThickness = new(0), CornerRadius = new(8), HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch };
         panel.Children.Add(toggle);
         var parts = new StackPanel { Padding = new(52,0,28,10), Spacing = 6 };

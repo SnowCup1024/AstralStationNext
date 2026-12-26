@@ -152,7 +152,7 @@ public sealed partial class CalendarViewPage : UserControl
             var color = !enabled ? BrushFor("TextFillColorDisabledBrush") : chosen ? BrushFor("TextOnAccentFillColorPrimaryBrush") : BrushFor(date == Now ? "AccentTextFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
             var label = new Grid { Width = 32, Height = 32 };
             label.Children.Add(new TextBlock { Text = date.Day.ToString(), Foreground = color,
-                FontWeight = date == Now || chosen ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+                FontWeight = Microsoft.UI.Text.FontWeights.Normal,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
             if (dates.Contains(date))
                 label.Children.Add(new Border { Height = 4, Width = 4, CornerRadius = new(2), Background = chosen ? color : BrushFor("AccentTextFillColorPrimaryBrush"),

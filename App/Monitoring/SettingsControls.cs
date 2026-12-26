@@ -11,7 +11,7 @@ public sealed partial class SettingsView
     {
         MonitorCommands.SizeChanged += (_, args) =>
         {
-            bool stack = args.NewSize.Width < 380;
+            bool stack = args.NewSize.Width < 408;
             Grid.SetColumn(AddCommands, stack ? 0 : 1);
             Grid.SetRow(AddCommands, stack ? 1 : 0);
             Grid.SetColumnSpan(AddCommands, stack ? 2 : 1);
@@ -77,10 +77,11 @@ public sealed partial class SettingsView
         {
             var targets = Targets();
             bool open = Games.Visibility == Visibility.Visible;
-            ShowGames.Content = $"监测清单（{targets.Length}）";
+            GameCount.Text = $"监测清单（{targets.Length}）";
             ShowGames.IsEnabled = targets.Length > 0;
             if (targets.Length == 0) Games.Visibility = Visibility.Collapsed;
-            else ShowGames.Content += open ? "⌃" : "⌄";
+            GameChevron.Visibility = targets.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            GameChevron.Glyph = open ? "\uE70E" : "\uE70D";
             Games.Children.Clear();
             if (!open) return;
             foreach (var target in targets)
@@ -93,7 +94,7 @@ public sealed partial class SettingsView
 
         async Task EditTime(GameTask target)
         {
-            var time = new TimePicker { ClockIdentifier = "24HourClock", Time = target.Reset, Header = "每日重置" };
+            var time = new TimePicker { CornerRadius = (CornerRadius)Application.Current.Resources["FieldRadius"], ClockIdentifier = "24HourClock", Time = target.Reset, Header = "每日重置" };
             var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = target.Name, Content = time,
                 PrimaryButtonText = "保存", CloseButtonText = "取消" };
             if (await dialog.ShowAsync() == ContentDialogResult.Primary)

@@ -3,13 +3,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8" MinWidth="344">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <ComboBox x:Name="Dates" HorizontalAlignment="Stretch" AutomationProperties.Name="日期"/>
-            <ComboBox x:Name="Level" Grid.Column="1" SelectedIndex="0" Width="108" AutomationProperties.Name="日志级别">
+            <ComboBox Style="{StaticResource ChoiceField}" x:Name="Dates" HorizontalAlignment="Stretch" AutomationProperties.Name="日期"/>
+            <ComboBox Style="{StaticResource ChoiceField}" x:Name="Level" Grid.Column="1" SelectedIndex="0" Width="108" AutomationProperties.Name="日志级别">
                 <x:String>全部级别</x:String><x:String>信息</x:String><x:String>警告</x:String><x:String>错误</x:String>
             </ComboBox>
             <Button Style="{StaticResource IconAction}" Grid.Column="2" Click="Refresh" AutomationProperties.Name="刷新日志"><FontIcon Glyph="&#xE72C;" FontSize="16"/></Button>
         </Grid>
-        <TextBox Grid.Row="1" x:Name="Search" PlaceholderText="搜索日志"/>
+        <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Row="1" x:Name="Search" PlaceholderText="搜索日志"/>
         <ListView x:Name="Rows" Grid.Row="2" Height="280" SelectionMode="Single" HorizontalContentAlignment="Stretch">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
@@ -25,7 +25,7 @@
                             <TextBlock Text="{Binding Level}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="3">
-                            <TextBlock Text="{Binding Event}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Event}" TextWrapping="Wrap" FontWeight="Normal"/>
                             <TextBlock Text="{Binding Category}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                             <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" Visibility="{Binding DetailVisibility}"/>
                         </StackPanel>

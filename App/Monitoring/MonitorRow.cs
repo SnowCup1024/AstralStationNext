@@ -14,7 +14,7 @@ internal static class MonitorRow
         row.ColumnDefinitions.Add(new ColumnDefinition());
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var details = new StackPanel { Spacing = 3 };
-        details.Children.Add(new TextBlock { Text = $"{target.Name}（重置时间：{target.Reset:hh\\:mm}）", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+        details.Children.Add(new TextBlock { Text = $"{target.Name}（重置时间：{target.Reset:hh\\:mm}）", FontWeight = Microsoft.UI.Text.FontWeights.Normal,
             TextTrimming = TextTrimming.CharacterEllipsis });
         details.Children.Add(GameVisual.PathLabel(target.File));
         Grid.SetColumn(details, 1);

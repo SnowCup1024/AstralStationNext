@@ -16,7 +16,7 @@ internal static class Recommendations
         var info = new StackPanel { Spacing = 4 };
         Grid.SetColumn(info, 1);
         var title = new TextBlock { FontSize = 16, TextWrapping = TextWrapping.Wrap };
-        title.Inlines.Add(new Run { Text = task.Name, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        title.Inlines.Add(new Run { Text = task.Name, FontWeight = Microsoft.UI.Text.FontWeights.Normal });
         title.Inlines.Add(new Run { Text = $" （重置时间：{task.Reset:hh\\:mm}）", FontSize = 12,
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] });
         info.Children.Add(title);

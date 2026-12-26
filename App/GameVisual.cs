@@ -63,7 +63,7 @@ internal static class GameVisual
 
     public static Grid Icon(string path, double size)
     {
-        var box = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        var box = new Grid { Width = size, Height = size, CornerRadius = new(size / 5), VerticalAlignment = VerticalAlignment.Center };
         var image = new Image();
         box.Children.Add(new FontIcon { Glyph = "\uE7FC", FontSize = 20 });
         box.Children.Add(image);

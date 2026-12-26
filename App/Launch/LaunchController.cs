@@ -4,8 +4,12 @@ namespace AstralStation.Next;
 
 internal sealed class LaunchController : IDisposable
 {
-    private readonly TaskBook book = new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AstralStationNext"));
+    private readonly TaskBook book;
+    public LaunchController(string? folder = null)
+    {
+        book = new TaskBook(folder ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AstralStationNext"));
+    }
     private readonly CancellationTokenSource lifetime = new();
     public IReadOnlyList<GameTask> Items => book.Items;
     public event Action? Changed;
@@ -59,13 +63,16 @@ internal sealed class LaunchController : IDisposable
                     await Task.Delay(1000, token);
                     if (!Paused) left--;
                 }
-                while (Paused) await Task.Delay(250, token);
-                Report("正在确认");
-                bool present = await Task.Run(() => Running(task), token);
-                token.ThrowIfCancellationRequested();
+                bool present;
+                do
+                {
+                    while (Paused) await Task.Delay(250, token);
+                    Report("正在确认");
+                    present = await Task.Run(() => Running(task), token);
+                    token.ThrowIfCancellationRequested();
+                } while (Paused);
                 if (!present)
                 {
-                    if (Paused) { while (Paused) await Task.Delay(250, token); }
                     Start(task);
                     Report("等待进程");
                     var clock = Stopwatch.StartNew();
@@ -107,8 +114,12 @@ internal sealed class LaunchController : IDisposable
                     try
                     {
                         if (process.SessionId != session || process.HasExited) continue;
-                        if (string.Equals(Path.GetFileName(task.File), name + ".exe", StringComparison.OrdinalIgnoreCase)
-                            && !string.Equals(process.MainModule?.FileName, task.File, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (string.Equals(Path.GetFileName(task.File), name + ".exe", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var path = process.MainModule?.FileName;
+                            if (path is null) { unknown = true; continue; }
+                            if (!string.Equals(path, task.File, StringComparison.OrdinalIgnoreCase)) continue;
+                        }
                         return true;
                     }
                     catch (InvalidOperationException) { }

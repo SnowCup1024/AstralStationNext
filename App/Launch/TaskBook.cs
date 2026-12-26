@@ -15,6 +15,7 @@ internal sealed record GameTask(string Name, string File, string[] Processes, Ti
     public void Validate()
     {
         if (Id == Guid.Empty || string.IsNullOrWhiteSpace(Name) || !Path.IsPathFullyQualified(File)
+            || !new[] { ".exe", ".lnk", ".cmd", ".bat", ".ps1" }.Contains(Path.GetExtension(File), StringComparer.OrdinalIgnoreCase)
             || Processes is not { Length: > 0 } || Processes.Any(string.IsNullOrWhiteSpace)
             || Delay is < 0 or > 3600 || Timeout is < 1 or > 600 || Reset < TimeSpan.Zero
             || Reset >= TimeSpan.FromDays(1) || Arguments is null || Directory is null)

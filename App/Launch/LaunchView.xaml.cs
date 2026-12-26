@@ -39,6 +39,7 @@ public sealed partial class LaunchView : UserControl
         Summary.HorizontalAlignment = HorizontalAlignment.Center;
         Summary.VerticalAlignment = compact ? VerticalAlignment.Top : VerticalAlignment.Center;
         Summary.Children[0].Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        CompactCount.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetColumn(ListArea, compact || library ? 0 : 1);
         Grid.SetColumnSpan(ListArea, compact || library ? 2 : 1);
         ListArea.Margin = new Thickness(0, compact && !library ? 54 : 0, 0, 0);
@@ -47,6 +48,7 @@ public sealed partial class LaunchView : UserControl
     private void Refresh()
     {
         cycles = Cycles();
+        Create.IsEnabled = controller.Writable;
         ArrangeBody();
         var active = library ? Library : Plan;
         var other = library ? Plan : Library;
@@ -59,6 +61,7 @@ public sealed partial class LaunchView : UserControl
         var items = controller.Items.Where(t => library || t.Scheduled).ToList();
         int done = items.Count(t => t.Done);
         Count.Text = $"{done} / {items.Count}";
+        CompactCount.Text = Count.Text + " 已完成";
         Caption.Text = items.Count == 0 ? "暂无安排" : done == items.Count ? "全部完成" : "已完成";
         Ring.Value = items.Count == 0 ? 0 : 100d * done / items.Count;
         Run.IsEnabled = controller.QueueMode || (controller.Writable && done < items.Count);
@@ -99,6 +102,34 @@ public sealed partial class LaunchView : UserControl
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
     }
 
+    private async void AddTask(object sender, RoutedEventArgs args) => await Edit(null);
+
+    private async Task Edit(GameTask? task)
+    {
+        if (!controller.Writable) return;
+        var editor = new TaskEditor(task);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot, Title = task is null ? "添加任务" : "编辑任务",
+            Content = editor, PrimaryButtonText = task is null ? "添加" : "保存",
+            CloseButtonText = "取消"
+        };
+        dialog.PrimaryButtonClick += (_, e) =>
+        {
+            e.Cancel = true;
+            if (!editor.TryRead(out var result)) return;
+            controller.Change(list =>
+            {
+                if (task is null) list.Add(result);
+                else list[list.FindIndex(t => t.Id == task.Id)] = result;
+                return true;
+            });
+            if (controller.Error is { } error) editor.ShowError(error);
+            else e.Cancel = false;
+        };
+        await dialog.ShowAsync();
+    }
+
     private void More(object sender, RoutedEventArgs args)
     {
         var button = (Button)sender;
@@ -119,6 +150,7 @@ public sealed partial class LaunchView : UserControl
             return true;
         });
         Option("立即启动", () => _ = controller.RunAsync(task));
+        Option("编辑任务", async () => await Edit(task));
         Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
         Option(task.Scheduled ? "移出安排" : "加入安排", () => Replace(task with { Scheduled = !task.Scheduled }));
         if (library)

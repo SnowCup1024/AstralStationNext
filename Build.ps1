@@ -7,6 +7,9 @@ try {
     $stage = Join-Path $PSScriptRoot ".build/stage-$([guid]::NewGuid().ToString('N'))"
     dotnet publish App/AstralStation.Next.csproj -c Release --self-contained true -o $stage
     if ($LASTEXITCODE) { throw '发布失败' }
+    foreach ($file in @('AstralStation.Next.exe', 'AstralStation.Next.pri', 'Microsoft.ui.xaml.dll', 'coreclr.dll')) {
+        if (!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)) { throw "缺少发布文件 $file" }
+    }
     & $Compiler "/DNumber=$number" "/DStage=$stage" 'Installer/Setup.iss'
     if ($LASTEXITCODE) { throw '安装包生成失败' }
 } finally {

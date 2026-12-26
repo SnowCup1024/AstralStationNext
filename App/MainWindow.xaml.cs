@@ -46,6 +46,7 @@ public sealed partial class MainWindow : Window
             library = false;
             return view;
         });
+        Add(Menu, "运行日历", "\uE787", () => new CalendarViewPage());
         controller.PlanFinished += () => Countdown(controller);
         Add(Footer, "设置", "\uE713", () => new SettingsView(Desktop, controller));
         Add(Footer, "关于", "\uE946", () => new AboutView());

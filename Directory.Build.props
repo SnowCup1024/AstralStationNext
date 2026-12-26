@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Alpha>9</Alpha>
+    <Alpha>10</Alpha>
     <Version>0.0.$(Alpha)</Version>
     <InformationalVersion>Alpha$(Alpha)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

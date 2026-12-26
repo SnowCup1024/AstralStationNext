@@ -33,7 +33,7 @@ internal sealed class SessionWriter(string channel)
 
     private void Finish(Session value)
     {
-        LocalData.Write($"History/{value.Day:yyyy-MM}/{value.Id:N}.json", value);
+        LocalData.Write(FormattableString.Invariant($"History/{value.Day:yyyy-MM}/{value.Id:N}.json"), value);
         active!.Remove(value.Key);
         dirty = true;
     }

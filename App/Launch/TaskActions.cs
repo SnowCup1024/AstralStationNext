@@ -73,7 +73,7 @@ public sealed partial class LaunchView
             if (await confirm.ShowAsync() == ContentDialogResult.Primary) controller.Reset();
         });
         Option("编辑任务", async () => await Edit(task), controller.Current != task.Id || controller.Waiting);
-        Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
+        if (controller.Current != task.Id || controller.Waiting) Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
         Option(task.Scheduled ? "移出安排" : "加入安排", () => Replace(task with { Scheduled = !task.Scheduled }));
         if (library)
         {
@@ -81,7 +81,7 @@ public sealed partial class LaunchView
             Option("复制任务", () => Duplicate(task));
             Option("上移", () => Move(task,-1), index > 0);
             Option("下移", () => Move(task,1), index >= 0 && index + 1 < controller.Items.Count);
-            Option("删除任务", async () => await Delete(task));
+            Option("删除任务", async () => await Delete(task), controller.Current != task.Id || controller.Waiting);
         }
         menu.ShowAt(button);
     }

@@ -43,6 +43,7 @@
                         </StackPanel>
                     </Grid>
                 </Viewbox>
+                <TextBlock x:Name="CurrentName" TextTrimming="CharacterEllipsis" TextAlignment="Center" MaxWidth="160" VerticalAlignment="Center"/>
                 <TextBlock x:Name="Count" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <Button Style="{StaticResource ActionButton}" x:Name="Run" Click="RunPlan" HorizontalAlignment="Center"/>
             </StackPanel>

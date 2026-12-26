@@ -60,8 +60,9 @@ public sealed partial class LaunchView
 
     private async void DoubleRow(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (!library || ((FrameworkElement)sender).DataContext is not Entry row) return;
+        if (((FrameworkElement)sender).DataContext is not Entry row) return;
         e.Handled = true;
+        if (!library) { await controller.RunAsync(row.Task); return; }
         if (controller.Current != row.Task.Id || controller.Waiting) await Edit(row.Task);
     }
 
@@ -75,6 +76,7 @@ public sealed partial class LaunchView
         if (e.Key == VirtualKey.Escape) Rows.SelectedItem = null;
         else if (e.Key == VirtualKey.Application) ShowActions(Rows,t);
         else if (ctrl && e.Key == VirtualKey.C) CopyPath(t);
+        else if (!library && e.Key == VirtualKey.Enter) await controller.RunAsync(t);
         else if (!library || !controller.Writable) e.Handled = false;
         else if (controller.Current == t.Id && !controller.Waiting) return;
         else if (e.Key is VirtualKey.F2 or VirtualKey.Enter) await Edit(t);

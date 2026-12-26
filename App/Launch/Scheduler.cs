@@ -51,6 +51,7 @@ internal sealed partial class LaunchController
         if (Busy)
         {
             if (single != null && Waiting) requested = single;
+            else if (single != null) { Notice = "请等待当前任务结束"; Changed?.Invoke(); }
             return;
         }
         var task = single ?? Next();
@@ -61,6 +62,7 @@ internal sealed partial class LaunchController
         QueueMode = single == null;
         Current = task.Id;
         Notice = null;
+        if (!QueueMode) Report("正在确认");
         failed.Remove(task.Id);
         bool complete = false;
         try
@@ -69,7 +71,9 @@ internal sealed partial class LaunchController
             int delay = QueueMode ? task.Delay : 0;
             while (true)
             {
-                if (QueueMode && (requested != null || Paused || interacting() || Next() != task)) return;
+                while (QueueMode && (Paused || interacting()) && requested == null && Next() == task)
+                    await Task.Delay(250,token);
+                if (QueueMode && (requested != null || Next() != task)) return;
                 Report(delay > 0 ? $"{delay} 秒后启动" : "正在确认");
                 bool present = await Task.Run(() => Running(task),token);
                 token.ThrowIfCancellationRequested();

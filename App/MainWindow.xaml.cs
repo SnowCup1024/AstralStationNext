@@ -67,7 +67,7 @@ public sealed partial class MainWindow : Window
         };
         Navigation.SelectedItem = Navigation.MenuItems[0];
         Root.Loaded += (_,_) => controller.Enable(() =>
-            (Surface.Content == launch && launch.Managing) ||
+            (ReferenceEquals(Surface.Content, launch) && launch.Managing) ||
             Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Count > 0);
     }
 

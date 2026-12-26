@@ -14,6 +14,7 @@ internal sealed class LaunchController : IDisposable
     private readonly SessionWriter? tracking;
     public IReadOnlyList<GameTask> Items => book.Items;
     public event Action? Changed;
+    public event Action? PlanFinished;
     public bool Busy { get; private set; }
     public bool Paused { get; private set; }
     public bool QueueMode { get; private set; }
@@ -51,6 +52,7 @@ internal sealed class LaunchController : IDisposable
         var token = lifetime.Token;
         Busy = true;
         QueueMode = single is null;
+        bool finished = false;
         Notice = null;
         try
         {
@@ -96,6 +98,7 @@ internal sealed class LaunchController : IDisposable
                     await Task.Delay(1000, token);
                 }
             }
+            finished = QueueMode && queue.Length > 0 && Items.Where(t => t.Scheduled).All(t => t.Done);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception ex) { Notice = ex.Message; }
@@ -104,6 +107,7 @@ internal sealed class LaunchController : IDisposable
             Busy = QueueMode = Paused = false;
             Current = null;
             Report("");
+            if (finished && !token.IsCancellationRequested) PlanFinished?.Invoke();
         }
     }
 

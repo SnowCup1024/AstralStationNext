@@ -46,9 +46,34 @@ public sealed partial class MainWindow : Window
             library = false;
             return view;
         });
-        Add(Footer, "设置", "\uE713", () => new SettingsView());
+        controller.PlanFinished += () => Countdown(controller);
+        Add(Footer, "设置", "\uE713", () => new SettingsView(Desktop, controller));
         Add(Footer, "关于", "\uE946", () => new AboutView());
         home();
+    }
+
+    private async void Countdown(LaunchController controller)
+    {
+        if (!Desktop.Settings.AutoExit || controller.Error != null || Surface.XamlRoot is null) return;
+        Desktop.Restore();
+        int remaining = 15;
+        var prompt = new ContentDialog { Title = "任务已完成", Content = "15 秒后退出",
+            XamlRoot = Surface.XamlRoot, CloseButtonText = "保持打开" };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) =>
+        {
+            if (--remaining <= 0) prompt.Hide();
+            else prompt.Content = $"{remaining} 秒后退出";
+        };
+        try
+        {
+            timer.Start();
+            await prompt.ShowAsync();
+            if (remaining <= 0 && controller.Writable && controller.Error is null &&
+                controller.Items.Where(t => t.Scheduled).All(t => t.Done)) Desktop.Exit();
+        }
+        catch (System.Runtime.InteropServices.COMException) { }
+        finally { timer.Stop(); }
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

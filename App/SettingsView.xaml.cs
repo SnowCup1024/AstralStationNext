@@ -6,10 +6,11 @@ namespace AstralStation.Next;
 
 public sealed partial class SettingsView : UserControl
 {
-    public SettingsView()
+    internal SettingsView(Desktop desktop, LaunchController controller)
     {
         InitializeComponent();
         Status.Text = App.Version;
+        Configure(desktop, controller);
     }
 
     private Update? available;

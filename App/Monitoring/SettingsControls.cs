@@ -119,7 +119,7 @@ public sealed partial class SettingsView
         };
         Recommend.Click += async (_, _) =>
         {
-            var selected = await Recommendations.Choose(XamlRoot, Targets());
+            var selected = await Recommendations.Choose(XamlRoot, Targets(), true);
             if (selected.Length != 0) SetExtra(desktop.Settings.Extra.Concat(selected));
         };
         Manual.Click += async (_, _) =>

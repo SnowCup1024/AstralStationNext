@@ -28,7 +28,7 @@ internal static class Recommendations
         return option;
     }
 
-    public static async Task<GameTask[]> Choose(XamlRoot root, IEnumerable<GameTask> existing)
+    public static async Task<GameTask[]> Choose(XamlRoot root, IEnumerable<GameTask> existing, bool monitoring = false)
     {
         var known = existing.Select(t => t.File).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var options = new List<CheckBox>();
@@ -43,11 +43,14 @@ internal static class Recommendations
         var dialog = new ContentDialog { XamlRoot = root, Title = "建议添加", Content = scroll,
             CloseButtonText = "关闭", IsPrimaryButtonEnabled = false };
         list.Children.Add(note);
+        using var stop = new CancellationTokenSource();
+        var token = stop.Token;
+        dialog.Closing += (_,_) => stop.Cancel();
         dialog.Opened += async (_, _) =>
         {
             try
             {
-                var matches = await Task.Run(GameDiscovery.Find);
+                var matches = await Task.Run(() => GameDiscovery.Find(token,monitoring),token);
                 if (!dialog.IsLoaded) return;
                 Journal.Info("游戏识别", $"识别到 {matches.Length} 项");
                 foreach (var task in matches.Where(t => known.Add(t.File)))
@@ -63,6 +66,7 @@ internal static class Recommendations
                 dialog.CloseButtonText = "取消";
                 dialog.IsPrimaryButtonEnabled = true;
             }
+            catch (OperationCanceledException) { }
             catch (Exception ex) { note.Text = "查找失败"; Journal.Error("游戏识别", note.Text, ex); }
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary

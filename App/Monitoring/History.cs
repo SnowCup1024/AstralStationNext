@@ -3,19 +3,20 @@ using System.Globalization;
 namespace AstralStation.Next;
 
 internal record Interval(Session Record, bool Active);
-internal record HistoryMonth(Interval[] Rows, int Skipped);
+internal record HistoryMonth(Interval[] Rows, int Skipped, DateOnly Earliest);
 
 internal sealed class History
 {
     private readonly Dictionary<string, Session> cache = new();
     private string month = "";
-    public HistoryMonth Read(DateOnly date)
+    public HistoryMonth Read(DateOnly date, DateOnly today)
     {
         var key = date.ToString("yyyy-MM", CultureInfo.InvariantCulture);
         if (month != key) { cache.Clear(); month = key; }
         var directory = Path.Combine(LocalData.Root, "History", key);
         var rows = new Dictionary<Guid, Interval>();
         int skipped = 0;
+        var earliest = FirstMonth(today);
         if (Directory.Exists(directory))
         foreach (var file in Directory.EnumerateFiles(directory, "*.json"))
         {
@@ -39,13 +40,37 @@ internal sealed class History
                 foreach (var part in LocalData.Read<Session[]>(file) ?? [])
                 {
                     Validate(part);
+                    if (part.Day < earliest) earliest = CalendarRange.Month(part.Day);
                     if (part.Day.Month == date.Month && part.Day.Year == date.Year)
                         rows.TryAdd(part.Id, new(part, fresh));
                 }
             }
             catch (Exception) { skipped++; }
         }
-        return new(Unique(rows.Values).ToArray(), skipped);
+        return new(Unique(rows.Values.Where(r => r.Record.Day <= today)).ToArray(), skipped, earliest);
+    }
+
+    private static DateOnly FirstMonth(DateOnly today)
+    {
+        var current = CalendarRange.Month(today);
+        string root = Path.Combine(LocalData.Root, "History");
+        if (!Directory.Exists(root)) return current;
+        foreach (var folder in Directory.EnumerateDirectories(root).Order(StringComparer.Ordinal))
+        {
+            if (!DateOnly.TryParseExact(Path.GetFileName(folder) + "-01", "yyyy-MM-dd",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out var month) || month >= current) continue;
+            foreach (var file in Directory.EnumerateFiles(folder, "*.json"))
+            {
+                try
+                {
+                    var part = LocalData.Read<Session>(file) ?? throw new InvalidDataException();
+                    Validate(part);
+                    if (CalendarRange.Month(part.Day) == month) return month;
+                }
+                catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException) { }
+            }
+        }
+        return current;
     }
 
     private static void Validate(Session item)

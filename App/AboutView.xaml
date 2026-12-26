@@ -4,7 +4,7 @@
     <StackPanel Spacing="18">
         <TextBlock Text="关于" Style="{StaticResource Heading}"/>
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-            <Image Width="56" Height="56" Source="ms-appx:///Assets/App.png" VerticalAlignment="Top"/>
+            <Image Width="56" Height="56" Source="ms-appx:///Assets/App.png" VerticalAlignment="Center"/>
             <StackPanel Grid.Column="1" Spacing="4">
                 <TextBlock Text="星间驿站 Next" Style="{StaticResource Section}"/>
                 <TextBlock Text="AstralStation Next"/>

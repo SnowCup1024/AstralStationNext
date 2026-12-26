@@ -27,7 +27,8 @@ internal static class MonitorRow
         }
         else
         {
-            var more = new Button { Style = (Style)Application.Current.Resources["SubtleButtonStyle"], Content = new FontIcon { Glyph = "\uE712", FontSize = 15 } };
+            var more = new Button { Style = (Style)Application.Current.Resources["IconAction"], Content = new FontIcon { Glyph = "\uE712", FontSize = 15 } };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(more, "监测项操作");
             var menu = new MenuFlyout();
             var edit = new MenuFlyoutItem { Text = "重置时间" };
             edit.Click += async (_, _) => await editTime(target);

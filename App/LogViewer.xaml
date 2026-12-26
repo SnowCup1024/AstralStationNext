@@ -7,7 +7,7 @@
             <ComboBox x:Name="Level" Grid.Column="1" SelectedIndex="0" Width="108" AutomationProperties.Name="日志级别">
                 <x:String>全部级别</x:String><x:String>信息</x:String><x:String>警告</x:String><x:String>错误</x:String>
             </ComboBox>
-            <Button Style="{StaticResource SubtleButtonStyle}" Grid.Column="2" Click="Refresh" AutomationProperties.Name="刷新日志"><FontIcon Glyph="&#xE72C;" FontSize="16"/></Button>
+            <Button Style="{StaticResource IconAction}" Grid.Column="2" Click="Refresh" AutomationProperties.Name="刷新日志"><FontIcon Glyph="&#xE72C;" FontSize="16"/></Button>
         </Grid>
         <TextBox Grid.Row="1" x:Name="Search" PlaceholderText="搜索日志"/>
         <ListView x:Name="Rows" Grid.Row="2" Height="280" SelectionMode="Single" HorizontalContentAlignment="Stretch">
@@ -35,7 +35,7 @@
         </ListView>
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
             <TextBlock x:Name="Count" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" x:Name="CopyLog" Click="Copy" Content="复制记录"/>
+            <Button Style="{StaticResource ActionButton}" Grid.Column="1" x:Name="CopyLog" Click="Copy" Content="复制记录"/>
         </Grid>
     </Grid>
 </UserControl>

@@ -4,28 +4,30 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Grid>
             <TextBlock Text="启动管理" Style="{StaticResource Heading}"/>
-            <Button x:Name="Create" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Right">
+            <Button Style="{StaticResource ActionButton}" x:Name="Create" HorizontalAlignment="Right">
                 <Button.Flyout>
                     <MenuFlyout>
                         <MenuFlyoutItem Text="建议添加" Click="AutoAdd"/>
                         <MenuFlyoutItem Text="手动添加" Click="AddTask"/>
                     </MenuFlyout>
                 </Button.Flyout>
-                <StackPanel Orientation="Horizontal" Spacing="9">
-                    <FontIcon Glyph="&#xE710;" FontSize="14"/>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <FontIcon Glyph="&#xE710;" FontSize="12"/>
                     <TextBlock Text="添加任务"/>
                 </StackPanel>
             </Button>
         </Grid>
-        <SelectorBar Grid.Row="1" x:Name="Tabs" Margin="-10,6,0,8">
-            <SelectorBarItem AutomationProperties.Name="启动安排">
-                <SelectorBarItem.Child><TextBlock Text="启动安排" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
-            </SelectorBarItem>
-            <SelectorBarItem AutomationProperties.Name="任务库">
-                <SelectorBarItem.Child><TextBlock Text="任务库" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
-            </SelectorBarItem>
-        </SelectorBar>
-        <TextBlock Grid.Row="2" x:Name="Notice" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <Grid Grid.Row="1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+            <SelectorBar x:Name="Tabs" Margin="0,4,0,6">
+                <SelectorBarItem AutomationProperties.Name="启动安排">
+                    <SelectorBarItem.Child><TextBlock Text="启动安排" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
+                </SelectorBarItem>
+                <SelectorBarItem AutomationProperties.Name="任务库">
+                    <SelectorBarItem.Child><TextBlock Text="任务库" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
+                </SelectorBarItem>
+            </SelectorBar>
+        </Grid>
+        <TextBlock Grid.Row="2" Visibility="Collapsed" x:Name="Notice" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,8"/>
         <Grid Grid.Row="3" x:Name="Body" ColumnDefinitions="Auto,*">
             <StackPanel x:Name="Summary" Spacing="13" VerticalAlignment="Center">
                 <Viewbox x:Name="Dial" Width="154" Height="154">
@@ -42,7 +44,7 @@
                     </Grid>
                 </Viewbox>
                 <TextBlock x:Name="Count" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Button x:Name="Run" Click="RunPlan" HorizontalAlignment="Center"/>
+                <Button Style="{StaticResource ActionButton}" x:Name="Run" Click="RunPlan" HorizontalAlignment="Center"/>
             </StackPanel>
             <Grid Grid.Column="1" x:Name="ListArea" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                 <ListView x:Name="Rows" SelectionMode="None" HorizontalContentAlignment="Stretch" Padding="0">
@@ -65,7 +67,7 @@
                                     <TextBlock DataContextChanged="BindPath" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
                                     <TextBlock Text="{Binding Detail}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Click="More" Padding="10,0" AutomationProperties.Name="任务操作">
+                                <Button Style="{StaticResource IconAction}" Grid.Column="3" Click="More" AutomationProperties.Name="任务操作">
                                     <FontIcon Glyph="&#xE712;" FontSize="16"/>
                                 </Button>
                             </Grid>

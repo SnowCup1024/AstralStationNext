@@ -9,6 +9,14 @@ public sealed partial class SettingsView
 {
     private void Configure(Desktop desktop, LaunchController controller)
     {
+        MonitorCommands.SizeChanged += (_, args) =>
+        {
+            bool stack = args.NewSize.Width < 380;
+            Grid.SetColumn(AddCommands, stack ? 0 : 1);
+            Grid.SetRow(AddCommands, stack ? 1 : 0);
+            Grid.SetColumnSpan(AddCommands, stack ? 2 : 1);
+            AddCommands.Margin = new(0, stack ? 8 : 0, 0, 0);
+        };
         bool syncing = false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         timer.Tick += (_, _) => ReadHealth();

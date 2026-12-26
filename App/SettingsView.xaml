@@ -14,12 +14,12 @@
                     </StackPanel>
                     <ToggleSwitch x:Name="Tracking" Grid.Column="2" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="实时进程监测"/>
                 </Grid>
-                <Grid ColumnDefinitions="*,Auto" Margin="31,0,0,0">
-                    <Button x:Name="ShowGames" Style="{StaticResource SubtleButtonStyle}" Padding="0,5" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                        <Button Style="{StaticResource SubtleButtonStyle}" x:Name="Manual" Content="手动添加"/>
-                        <Button Style="{StaticResource SubtleButtonStyle}" x:Name="Recommend" Content="建议添加"/>
-                        <Button Style="{StaticResource SubtleButtonStyle}" x:Name="Refresh" AutomationProperties.Name="刷新监测" ToolTipService.ToolTip="刷新监测">
+                <Grid x:Name="MonitorCommands" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="31,0,0,0">
+                    <Button Style="{StaticResource ActionButton}" x:Name="ShowGames" HorizontalAlignment="Left" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <StackPanel x:Name="AddCommands" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Style="{StaticResource ActionButton}" x:Name="Manual" Content="手动添加"/>
+                        <Button Style="{StaticResource ActionButton}" x:Name="Recommend" Content="建议添加"/>
+                        <Button Style="{StaticResource IconAction}" x:Name="Refresh" AutomationProperties.Name="刷新监测" ToolTipService.ToolTip="刷新监测">
                             <FontIcon Glyph="&#xE72C;" FontSize="15"/>
                         </Button>
                     </StackPanel>
@@ -61,14 +61,14 @@
                         <TextBlock Text="本地数据与日志" Style="{StaticResource Section}"/>
                         <TextBlock x:Name="DataPath" FontSize="12" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
-                    <Button Grid.Column="2" Click="CopyPath" AutomationProperties.Name="复制路径" ToolTipService.ToolTip="复制路径" Style="{StaticResource SubtleButtonStyle}">
+                    <Button Style="{StaticResource IconAction}" Grid.Column="2" Click="CopyPath" AutomationProperties.Name="复制路径" ToolTipService.ToolTip="复制路径">
                         <FontIcon x:Name="CopyGlyph" Glyph="&#xE8C8;" FontSize="16"/>
                     </Button>
                 </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="6" Margin="20,0,0,0">
-                    <Button Style="{StaticResource SubtleButtonStyle}" Click="OpenFolder" Content="数据目录"/>
-                    <Button Style="{StaticResource SubtleButtonStyle}" Click="OpenFolder" Tag="Logs" Content="日志目录"/>
-                    <Button Style="{StaticResource SubtleButtonStyle}" Click="ViewLogs" Content="查看日志"/>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="31,0,0,0">
+                    <Button Style="{StaticResource ActionButton}" Click="OpenFolder" Content="数据目录"/>
+                    <Button Style="{StaticResource ActionButton}" Click="OpenFolder" Tag="Logs" Content="日志目录"/>
+                    <Button Style="{StaticResource ActionButton}" Click="ViewLogs" Content="查看日志"/>
                 </StackPanel>
                 <TextBlock x:Name="StorageError" Visibility="Collapsed" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap"/>
             </StackPanel>
@@ -80,8 +80,8 @@
                     <TextBlock x:Name="Status" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
-                    <Button x:Name="Check" Click="CheckUpdate" Content="检查更新" />
-                    <HyperlinkButton x:Name="Copy" Content="复制发布链接" Click="CopyLink" Visibility="Collapsed" HorizontalAlignment="Center"/>
+                    <Button Style="{StaticResource ActionButton}" x:Name="Check" HorizontalAlignment="Stretch" Click="CheckUpdate" Content="检查更新" />
+                    <Button Style="{StaticResource ActionButton}" x:Name="Copy" Content="复制发布链接" Click="CopyLink" Visibility="Collapsed" HorizontalAlignment="Center"/>
                 </StackPanel>
             </Grid>
             <Border Style="{StaticResource Divider}"/>

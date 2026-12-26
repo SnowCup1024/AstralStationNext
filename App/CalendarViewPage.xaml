@@ -5,18 +5,18 @@
         <TextBlock Text="运行日历" Style="{StaticResource Heading}"/>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="0" RowSpacing="14" Padding="0,0,10,8">
-                <StackPanel x:Name="MonthPanel" Width="280" VerticalAlignment="Top" Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="3">
+                <StackPanel x:Name="MonthPanel" Width="296" VerticalAlignment="Top" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
                         <TextBlock x:Name="Month" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="5,0,0,0"/>
-                        <Button Grid.Column="1" Content="今天" Style="{StaticResource SubtleButtonStyle}" Click="Today" Padding="8,5" FontSize="12"/>
-                        <Button Grid.Column="2" Click="Previous" Style="{StaticResource SubtleButtonStyle}" Padding="8" AutomationProperties.Name="上个月">
+                        <Button Style="{StaticResource ActionButton}" Grid.Column="1" x:Name="GoToday" IsEnabled="False" Content="今天" Click="Today"/>
+                        <Button Style="{StaticResource IconAction}" Grid.Column="2" x:Name="BackMonth" IsEnabled="False" Click="Previous" AutomationProperties.Name="上个月">
                             <FontIcon Glyph="&#xE76B;" FontSize="12"/>
                         </Button>
-                        <Button x:Name="Forward" Grid.Column="3" Click="NextMonth" Style="{StaticResource SubtleButtonStyle}" Padding="8" AutomationProperties.Name="下个月">
+                        <Button Style="{StaticResource IconAction}" x:Name="Forward" IsEnabled="False" Grid.Column="3" Click="NextMonth" AutomationProperties.Name="下个月">
                             <FontIcon Glyph="&#xE76C;" FontSize="12"/>
                         </Button>
                     </Grid>
-                    <Grid x:Name="Days" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="24,38,38,38,38,38,38"/>
+                    <Grid x:Name="Days" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="24,38,38,38,38,Auto,Auto"/>
                 </StackPanel>
                 <StackPanel x:Name="Daily" Grid.Column="1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" Spacing="8">
                     <Grid ColumnDefinitions="*,Auto" Padding="6,0" ColumnSpacing="8">

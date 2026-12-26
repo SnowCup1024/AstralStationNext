@@ -10,7 +10,17 @@ try {
     foreach ($file in @('AstralStation.Next.exe', 'AstralStation.Next.pri', 'Microsoft.ui.xaml.dll', 'coreclr.dll', 'Assets/App.ico', 'Assets/App.png')) {
         if (!(Test-Path -LiteralPath (Join-Path $stage $file) -PathType Leaf)) { throw "缺少发布文件 $file" }
     }
-    & $Compiler "/DNumber=$number" "/DStage=$stage" 'Installer/Setup.iss'
+    $list = "$stage.iss"
+    $files = foreach ($file in Get-ChildItem -LiteralPath $stage -File -Recurse | Sort-Object FullName) {
+        $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+        $folder = [IO.Path]::GetDirectoryName($relative)
+        $destination = if ($folder) { '{app}\' + $folder } else { '{app}' }
+        $digest = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+        $name = $relative.Replace("'", "''")
+        'Source: "{0}"; DestDir: "{1}"; Flags: ignoreversion; Check: NeedsFile(''{2}'', ''{3}''); AfterInstall: CountWrite' -f $file.FullName, $destination, $name, $digest
+    }
+    [IO.File]::WriteAllLines($list, [string[]]$files, [Text.UTF8Encoding]::new($true))
+    & $Compiler "/DNumber=$number" "/DFileList=$list" 'Installer/Setup.iss'
     if ($LASTEXITCODE) { throw '安装包生成失败' }
 } finally {
     Pop-Location

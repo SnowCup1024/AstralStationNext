@@ -22,6 +22,8 @@ internal static class Program
         using var activate = new EventWaitHandle(false, EventResetMode.AutoReset,
             @"Local\AstralStation.Next.Activate", out bool first);
         if (!first) { activate.Set(); return; }
+        using var stop = Maintenance.Signal("App");
+        Stop = stop;
         Journal.Info("系统", args.Contains("--login") ? "登录启动" : "应用启动");
         Activation = activate;
         Application.Start(_ =>
@@ -32,4 +34,5 @@ internal static class Program
         Journal.Info("系统", "应用退出");
     }
     internal static EventWaitHandle Activation { get; private set; } = null!;
+    internal static EventWaitHandle Stop { get; private set; } = null!;
 }

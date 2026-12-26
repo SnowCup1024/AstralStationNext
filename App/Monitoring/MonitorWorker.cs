@@ -32,6 +32,8 @@ internal static class MonitorWorker
         Journal.Info("监测", "后台启动");
         using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, Refresh);
         var writer = new SessionWriter("monitor");
+        using var stop = Maintenance.Signal("Monitor");
+        WaitHandle[] commands = [stop, signal];
         var last = DateTimeOffset.MinValue;
         int count = -1;
         while (true)
@@ -65,7 +67,11 @@ internal static class MonitorWorker
                 try { LocalData.Write("monitor-status.json", new MonitorStatus(DateTimeOffset.Now, 0, ex.Message)); }
                 catch (Exception statusError) { Journal.Error("监测", "状态写入失败", statusError); }
             }
-            signal.WaitOne(TimeSpan.FromSeconds(count > 0 ? 2 : 5));
+            if (WaitHandle.WaitAny(commands, TimeSpan.FromSeconds(count > 0 ? 2 : 5)) == 0)
+            {
+                try { writer.Stop(); break; }
+                catch (Exception ex) { Journal.Error("监测", "维护前保存失败", ex); }
+            }
         }
         Journal.Info("监测", "后台停止");
     }

@@ -49,6 +49,8 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
         var controller = new LaunchController();
         Desktop = new Desktop(this);
+        var maintenance = Maintenance.Listen(this, controller);
+        Closed += (_, _) => maintenance.Unregister(null);
         Closed += (_, _) => Desktop.Dispose();
         Closed += (_, _) => controller.Dispose();
         controller.PlanFinished += () => Countdown(controller);

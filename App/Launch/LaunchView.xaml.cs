@@ -104,6 +104,13 @@ public sealed partial class LaunchView : UserControl
 
     private async void AddTask(object sender, RoutedEventArgs args) => await Edit(null);
 
+    private async void AutoAdd(object sender, RoutedEventArgs args)
+    {
+        var selected = await Recommendations.Choose(XamlRoot, controller.Items);
+        if (selected.Length > 0 && IsLoaded)
+            controller.Change(list => { list.AddRange(selected); return true; });
+    }
+
     private async Task Edit(GameTask? task)
     {
         if (!controller.Writable) return;

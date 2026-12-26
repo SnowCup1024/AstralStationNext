@@ -4,7 +4,13 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Grid>
             <TextBlock Text="启动管理" Style="{StaticResource Heading}"/>
-            <Button x:Name="Create" Click="AddTask" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Right" CornerRadius="9" Padding="16,9">
+            <Button x:Name="Create" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Right" CornerRadius="9" Padding="16,9">
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="自动添加" Click="AutoAdd"/>
+                        <MenuFlyoutItem Text="手动添加" Click="AddTask"/>
+                    </MenuFlyout>
+                </Button.Flyout>
                 <StackPanel Orientation="Horizontal" Spacing="9">
                     <FontIcon Glyph="&#xE710;" FontSize="14"/>
                     <TextBlock Text="添加任务"/>

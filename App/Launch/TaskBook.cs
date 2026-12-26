@@ -5,6 +5,7 @@ namespace AstralStation.Next;
 internal sealed record GameTask(string Name, string File, string[] Processes, TimeSpan Reset,
     string Arguments, string Directory, int Delay, int Timeout)
 {
+    public string[] ProcessFiles { get; init; } = [];
     public Guid Id { get; init; } = Guid.NewGuid();
     public bool Scheduled { get; init; } = true;
     public DateOnly? Completed { get; init; }

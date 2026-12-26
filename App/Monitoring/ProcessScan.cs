@@ -47,8 +47,11 @@ internal static class ProcessScan
                         if (exited != 0) continue;
                         var file = text.ToString();
                         if (!Path.GetFileNameWithoutExtension(file).Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
-                        var candidates = rules[name].Select(x => x.task);
-                        var task = candidates.FirstOrDefault(t => t.File.Equals(file, StringComparison.OrdinalIgnoreCase))
+                        var candidates = rules[name].Select(x => x.task)
+                            .Where(t => !t.ProcessFiles.Any(f => Path.GetFileNameWithoutExtension(f).Equals(name,StringComparison.OrdinalIgnoreCase)) ||
+                                t.ProcessFiles.Contains(file,StringComparer.OrdinalIgnoreCase));
+                        var task = candidates.FirstOrDefault(t => t.ProcessFiles.Contains(file,StringComparer.OrdinalIgnoreCase))
+                            ?? candidates.FirstOrDefault(t => t.File.Equals(file, StringComparison.OrdinalIgnoreCase))
                             ?? candidates.FirstOrDefault(t => !Path.GetFileName(t.File).Equals(name + ".exe", StringComparison.OrdinalIgnoreCase));
                         if (task is not null) result.Found.Add(new($"{process.Id}-{created}", task.Name, file, task.Reset));
                     }

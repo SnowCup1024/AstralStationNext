@@ -29,6 +29,8 @@ public sealed partial class LaunchView
         {
             e.Cancel = true;
             if (!editor.TryRead(out var result)) return;
+            if (task == null && controller.Items.Any(t => t.File.Equals(result.File,StringComparison.OrdinalIgnoreCase) && t.Arguments == result.Arguments && t.Directory.Equals(result.Directory,StringComparison.OrdinalIgnoreCase)))
+            { editor.ShowError("相同的启动配置已存在"); return; }
             controller.Change(list =>
             {
                 if (task is null) list.Add(result);

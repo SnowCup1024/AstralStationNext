@@ -14,7 +14,7 @@
         </Grid>
         <ScrollViewer Grid.Row="1" x:Name="Fields" VerticalScrollBarVisibility="Auto">
             <Grid Padding="0,0,10,0">
-                <Grid x:Name="Basics" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="9" ColumnSpacing="8">
+                <Grid x:Name="Basics" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="9" ColumnSpacing="8">
                     <TextBlock Text="启动文件" VerticalAlignment="Center"/>
                     <TextBox CornerRadius="{StaticResource FieldRadius}" Grid.Column="1" x:Name="Target" PlaceholderText="程序、快捷方式或脚本" LostFocus="FillDefaults" AutomationProperties.Name="启动文件"/>
                     <Button Style="{StaticResource IconAction}" Grid.Column="2" Click="PickFile" AutomationProperties.Name="选择启动文件" ToolTipService.ToolTip="选择启动文件">
@@ -35,6 +35,7 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+                    <Button x:Name="Discover" Style="{StaticResource ActionButton}" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Content="启动并识别进程" Click="Identify"/>
                     <TextBlock Grid.Row="3" Text="每日重置" VerticalAlignment="Center"/>
                     <TimePicker CornerRadius="{StaticResource FieldRadius}" x:Name="Reset" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" ClockIdentifier="24HourClock" AutomationProperties.Name="每日重置时间"/>
                     <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Include" Content="加入启动安排"/>

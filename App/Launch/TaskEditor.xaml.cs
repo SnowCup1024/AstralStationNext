@@ -14,6 +14,7 @@ public sealed partial class TaskEditor : UserControl
     {
         this.original = original;
         InitializeComponent();
+        Unloaded += (_,_) => identifying?.Cancel();
         Modes.SelectedItem = Modes.Items[0];
         Modes.SelectionChanged += (_, _) =>
         {
@@ -32,6 +33,7 @@ public sealed partial class TaskEditor : UserControl
         Timeout.Value = original?.Timeout ?? 15;
         Include.IsChecked = original?.Scheduled ?? true;
         if (original is null) return;
+        bindings = original.ProcessFiles;
         Target.Text = original.File;
         TitleField.Text = original.Name;
         Names.Text = string.Join("; ", original.Processes);
@@ -50,7 +52,8 @@ public sealed partial class TaskEditor : UserControl
         string path = Target.Text.Trim().Trim('"');
         if (!Path.IsPathFullyQualified(path)) return;
         string stem = Path.GetFileNameWithoutExtension(path);
-        string process = path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Path.GetFileName(path) : "";
+        string target = Resolve(path);
+        string process = target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? Path.GetFileName(target) : "";
         if (TitleField.Text.Trim() is "" || TitleField.Text == suggestedName) TitleField.Text = stem;
         if (Names.Text.Trim() is "" || Names.Text == suggestedProcess) Names.Text = process;
         suggestedName = stem;
@@ -94,6 +97,7 @@ public sealed partial class TaskEditor : UserControl
     internal bool TryRead(out GameTask result)
     {
         result = null!;
+        if (identifying != null) { ShowError("请先结束识别"); return false; }
         try
         {
             Suggest();
@@ -114,6 +118,11 @@ public sealed partial class TaskEditor : UserControl
                 throw new InvalidDataException("等待和超时需填写整数秒");
             var next = new GameTask(TitleField.Text.Trim(), Path.GetFullPath(path), names, Reset.Time,
                 Arguments.Text, folder, (int)Delay.Value, (int)Timeout.Value) { Scheduled = Include.IsChecked == true };
+            var paths = bindings.Where(p => names.Contains(Path.GetFileNameWithoutExtension(p), StringComparer.OrdinalIgnoreCase));
+            if (path.EndsWith(".lnk",StringComparison.OrdinalIgnoreCase) && Resolve(path) is string exe &&
+                exe.EndsWith(".exe",StringComparison.OrdinalIgnoreCase) && names.Contains(Path.GetFileNameWithoutExtension(exe),StringComparer.OrdinalIgnoreCase))
+                paths = paths.Append(exe);
+            next = next with { ProcessFiles = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray() };
             next.Validate();
             result = original is null ? next : next with { Id = original.Id, Completed = original.Completed };
             return true;

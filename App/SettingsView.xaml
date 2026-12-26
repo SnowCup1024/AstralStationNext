@@ -10,7 +10,10 @@
                     <TextBlock Text="应用更新" Foreground="{StaticResource Ink}" FontSize="17" FontWeight="SemiBold"/>
                     <TextBlock x:Name="Status" Foreground="{StaticResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                 </StackPanel>
-                <Button Grid.Column="2" x:Name="Check" Content="检查更新" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" Padding="18,8" CornerRadius="8"/>
+                <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+                    <Button x:Name="Check" Click="CheckUpdate" Content="检查更新" Style="{StaticResource AccentButtonStyle}" Padding="18,8" CornerRadius="8"/>
+                    <HyperlinkButton x:Name="Copy" Content="复制发布链接" Click="CopyLink" Visibility="Collapsed" HorizontalAlignment="Center"/>
+                </StackPanel>
             </Grid>
         </StackPanel>
     </ScrollViewer>

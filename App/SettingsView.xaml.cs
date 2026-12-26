@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace AstralStation.Next;
 
@@ -8,5 +10,41 @@ public sealed partial class SettingsView : UserControl
     {
         InitializeComponent();
         Status.Text = App.Version;
+    }
+
+    private Update? available;
+
+    private async void CheckUpdate(object sender, RoutedEventArgs args)
+    {
+        Check.IsEnabled = false;
+        Copy.Visibility = Visibility.Collapsed;
+        Copy.Content = "复制发布链接";
+        Status.Text = $"{App.Version}   ·   正在检查…";
+        try
+        {
+            var latest = await UpdateService.LatestAsync();
+            available = latest?.Number > typeof(App).Assembly.GetName().Version!.Build ? latest : null;
+            string result = latest is null ? "暂无发布版本" : available is null ? "已是最新版本" : $"发现 Alpha{available.Number}";
+            Status.Text = $"{App.Version}   ·   {result}";
+            if (available is not null) Copy.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+        {
+            Status.Text = $"{App.Version}   ·   检查失败，请稍后重试";
+        }
+        finally { Check.IsEnabled = true; }
+    }
+
+    private void CopyLink(object sender, RoutedEventArgs args)
+    {
+        if (available is null) return;
+        try
+        {
+            var data = new DataPackage();
+            data.SetText(available.Url);
+            Clipboard.SetContent(data);
+            Copy.Content = "已复制";
+        }
+        catch (System.Runtime.InteropServices.COMException) { Copy.Content = "重试复制"; }
     }
 }

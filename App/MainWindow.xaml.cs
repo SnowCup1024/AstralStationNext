@@ -24,6 +24,8 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
         AppWindow.TitleBar.ButtonForegroundColor = Windows.UI.Color.FromArgb(255, 35, 37, 52);
         var home = Add(Menu, "首页", "\uE80F", () => new Home());
+        Add(Footer, "设置", "\uE713", () => new SettingsView());
+        Add(Footer, "关于", "\uE946", () => new AboutView());
         home();
     }
 

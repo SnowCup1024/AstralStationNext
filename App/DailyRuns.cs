@@ -25,7 +25,7 @@ internal static class DailyRuns
         header.Children.Add(names);
         var metrics = new StackPanel { Spacing = 3 };
         metrics.Children.Add(new TextBlock { Text = History.Format(History.Duration(group)), FontWeight = Microsoft.UI.Text.FontWeights.Normal, FontSize = 15, HorizontalAlignment = HorizontalAlignment.Right });
-        metrics.Children.Add(new TextBlock { Text = $"{group.Count()} 次运行", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right,
+        metrics.Children.Add(new TextBlock { Text = group.Any(i=>i.Active) ? $"运行中（{group.Count()} 次）" : $"{group.Count()} 次运行", FontSize = 12, HorizontalAlignment = HorizontalAlignment.Right,
             Foreground = BrushFor("TextFillColorSecondaryBrush") });
         Grid.SetColumn(metrics, 2);
         header.Children.Add(metrics);
@@ -35,6 +35,28 @@ internal static class DailyRuns
         var toggle = new Button { Content = header, Padding = new(6,8,6,8), Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
             BorderThickness = new(0), CornerRadius = new(8), HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        var menu = new MenuFlyout();
+        void Action(string text,Action invoke)
+        {
+            var option = new MenuFlyoutItem { Text = text };
+            option.Click += (_,_) =>
+            {
+                try { invoke(); }
+                catch(Exception ex) { Journal.Error("日历","记录操作失败",ex); }
+            };
+            menu.Items.Add(option);
+        }
+        void Copy(string text)
+        {
+            var pack = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            pack.SetText(text);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pack);
+        }
+        Action("复制完整记录", () => Copy(string.Join(Environment.NewLine,
+            group.Select(i => $"{i.Record.Name}  {i.Record.Start:yyyy-MM-dd HH:mm:ss} — {i.Record.End:yyyy-MM-dd HH:mm:ss}  {History.Format(i.Record.End-i.Record.Start)}  {group.Key}"))));
+        Action("复制路径", () => Copy(group.Key));
+        Action("打开所在目录", () => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.GetDirectoryName(group.Key)!) { UseShellExecute = true })?.Dispose());
+        toggle.ContextFlyout = menu;
         panel.Children.Add(toggle);
         var parts = new StackPanel { Padding = new(52,0,28,10), Spacing = 6 };
         foreach (var interval in group)

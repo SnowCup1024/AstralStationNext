@@ -170,6 +170,7 @@ public sealed partial class CalendarViewPage : UserControl
         DateLabel.Text = selected?.ToString("M 月 d 日（ddd）", CultureInfo.GetCultureInfo("zh-CN")) ?? Month.Text;
         Empty.Text = selected == null ? "本月暂无运行记录" : "当天暂无运行记录";
         Total.Text = History.Format(History.Duration(rows));
+        double offset = CalendarScroll.VerticalOffset;
         Groups.Children.Clear();
         var groups = rows.GroupBy(r => r.Record.File, StringComparer.OrdinalIgnoreCase).ToList();
         Summary.Text = $"{groups.Count} 个程序（{rows.Count} 次运行）";
@@ -177,5 +178,6 @@ public sealed partial class CalendarViewPage : UserControl
         Empty.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (var group in groups.OrderByDescending(g => History.Duration(g)))
             Groups.Children.Add(DailyRuns.Create(group, selected!.Value, expanded));
+        if (offset > 0) DispatcherQueue.TryEnqueue(() => CalendarScroll.ChangeView(null,offset,null,true));
     }
 }

@@ -25,9 +25,15 @@ internal sealed class SessionWriter(string channel)
                 Finish(old);
                 continue;
             }
-            if (found.ContainsKey(old.Key)) { active[old.Key] = old with { End = now }; continue; }
+            if (found.ContainsKey(old.Key))
+            {
+                var next = Extend(old,now);
+                if (next.Id != old.Id) dirty = true;
+                active[old.Key] = next;
+                continue;
+            }
             if (snapshot.Uncertain.Contains(Path.GetFileNameWithoutExtension(old.File))) continue;
-            Finish(recovering ? old : old with { End = now });
+            Finish(recovering ? old : Extend(old,now));
         }
         foreach (var o in snapshot.Found)
         {
@@ -35,7 +41,7 @@ internal sealed class SessionWriter(string channel)
             if (long.TryParse(o.Key.Split('-').Last(),out var created) && created > 0 && created <= now.ToFileTime())
             {
                 var actual = DateTimeOffset.FromFileTime(created);
-                if (now - actual <= TimeSpan.FromSeconds(2)) start = actual;
+                if (now - actual <= TimeSpan.FromSeconds(2) && (actual.DateTime-o.Reset).Date == (now.DateTime-o.Reset).Date) start = actual;
             }
             if (active.TryAdd(o.Key, new(o.Key, o.Name, o.File, o.Reset, start, now, Guid.NewGuid())))
             {
@@ -44,6 +50,16 @@ internal sealed class SessionWriter(string channel)
             }
         }
         if (dirty || active.Count > 0 && now - saved >= TimeSpan.FromSeconds(10)) Save(now);
+    }
+
+    private Session Extend(Session old, DateTimeOffset now)
+    {
+        var day = DateOnly.FromDateTime(now.DateTime - old.Reset);
+        if (day <= old.Day) return old with { End = now };
+        var reset = new DateTimeOffset(day.ToDateTime(TimeOnly.FromTimeSpan(old.Reset)), now.Offset);
+        if (reset < old.Start || reset > now) return old with { End = now };
+        Finish(old with { End = reset });
+        return old with { Start = reset, End = now, Id = Guid.NewGuid() };
     }
 
     private void Finish(Session value)

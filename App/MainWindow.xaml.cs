@@ -47,7 +47,7 @@ public sealed partial class MainWindow : Window
             area.Y + (area.Height - height) / 2, width, height));
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Standard;
         var controller = new LaunchController();
-        Desktop = new Desktop(this);
+        Desktop = new Desktop(this) { Schedule = controller };
         var maintenance = Maintenance.Listen(this, controller);
         Closed += (_, _) => maintenance.Unregister(null);
         Closed += (_, _) => Desktop.Dispose();
@@ -74,7 +74,8 @@ public sealed partial class MainWindow : Window
     private async void Countdown(LaunchController controller)
     {
         if (!Desktop.Settings.AutoExit || controller.Error != null || Surface.XamlRoot is null) return;
-        Desktop.Restore();
+        if (!Desktop.HasTray || !controller.LoginStart) Desktop.Restore();
+        else { await Task.Delay(TimeSpan.FromSeconds(Math.Clamp(Desktop.Settings.ExitSeconds,1,3600))); if (!AppWindow.IsVisible && controller.CanExit && Desktop.Settings.AutoExit) Desktop.Exit(); return; }
         int remaining = Math.Clamp(Desktop.Settings.ExitSeconds, 1, 3600);
         var prompt = new ContentDialog { Title = "任务已完成", Content = $"{remaining} 秒后退出",
             XamlRoot = Surface.XamlRoot, CloseButtonText = "保持打开" };
@@ -88,7 +89,7 @@ public sealed partial class MainWindow : Window
         {
             timer.Start();
             await prompt.ShowAsync();
-            if (remaining <= 0 && controller.Writable && controller.Error is null &&
+            if (remaining <= 0 && controller.CanExit &&
                 controller.Items.Where(t => t.Scheduled).All(t => t.Done)) Desktop.Exit();
         }
         catch (System.Runtime.InteropServices.COMException) { }

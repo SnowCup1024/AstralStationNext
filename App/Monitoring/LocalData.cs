@@ -11,7 +11,17 @@ internal sealed record Preferences
     public int ExitSeconds { get; init; } = 15;
     public bool AutoExit { get; init; }
     public GameTask[] Extra { get; init; } = [];
-    public static Preferences Read() => LocalData.Read<Preferences>("settings.json") ?? new();
+    public static Preferences Read()
+    {
+        try { return LocalData.Read<Preferences>("settings.json") ?? new(); }
+        catch (System.Text.Json.JsonException)
+        {
+            var previous = LocalData.Read<Preferences>("settings.json.bak");
+            if (previous == null) throw;
+            Journal.Warn("设置","使用上次有效备份");
+            return previous;
+        }
+    }
     public void Save() => LocalData.Write("settings.json", this);
 }
 
@@ -34,6 +44,7 @@ internal static class LocalData
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         string temp = file + ".tmp";
         using (var stream = File.Create(temp)) JsonSerializer.Serialize(stream, data);
-        File.Move(temp, file, true);
+        if (relative == "settings.json" && File.Exists(file)) File.Replace(temp,file,file+".bak");
+        else File.Move(temp, file, true);
     }
 }

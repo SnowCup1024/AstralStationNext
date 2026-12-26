@@ -18,7 +18,17 @@ internal sealed partial class LaunchController
         interacting = hold;
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(750) };
         timer.Tick += async (_,_) => {
-            if (!Busy && Writable && !Paused && !interacting()) await RunAsync();
+            if (!Busy && Writable && !interacting())
+            {
+                if (resumeId is Guid id)
+                {
+                    resumeId = null;
+                    var previous = Items.FirstOrDefault(t => t.Id == id);
+                    if (previous != null) await RunAsync(previous,true);
+                    else SavePlan();
+                }
+                else if (!Paused) await RunAsync();
+            }
         };
         timer.Start();
     }
@@ -45,7 +55,7 @@ internal sealed partial class LaunchController
 
     private GameTask? Next() => Items.FirstOrDefault(t => t.Scheduled && !t.Done && !t.IsSkipped && !Failed(t));
 
-    public async Task RunAsync(GameTask? single = null)
+    public async Task RunAsync(GameTask? single = null, bool resume = false)
     {
         if (!Writable) return;
         if (Busy)
@@ -79,8 +89,10 @@ internal sealed partial class LaunchController
                 token.ThrowIfCancellationRequested();
                 if (QueueMode && (requested != null || Paused || interacting() || Next() != task)) return;
                 if (present) break;
+                if (resume) return;
                 if (delay-- > 0) { await Task.Delay(1000,token); continue; }
                 Waiting = false;
+                SavePlan(task.Id);
                 Start(task);
                 Journal.Info("启动安排",$"发起启动（{task.Id:N}）");
                 Report("等待进程");
@@ -95,7 +107,8 @@ internal sealed partial class LaunchController
             }
             token.ThrowIfCancellationRequested();
             Waiting = false;
-            if (generation == revision)
+            SavePlan(task.Id);
+            if (!resume && generation == revision)
                 book.Save(Items.Select(t => t.Id == task.Id ? t with { Completed=t.Cycle(DateTime.Now), Skipped=null } : t));
             Report("运行中");
             while (true)
@@ -118,6 +131,7 @@ internal sealed partial class LaunchController
         finally
         {
             Waiting = Busy = QueueMode = false;
+            if (!token.IsCancellationRequested) SavePlan(null,true);
             Current = null;
             Report("");
             if (complete && !token.IsCancellationRequested && !interacting()) PlanFinished?.Invoke();

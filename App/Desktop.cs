@@ -15,6 +15,7 @@ internal sealed class Desktop : IDisposable
     private const uint Notify = 0x8000 + 67;
     private TrayIcon icon;
     private bool exiting;
+    public LaunchController? Schedule { get; set; }
     public bool HasTray { get; private set; }
     public Preferences Settings { get; private set; } = new();
     public string? Error { get; private set; }
@@ -75,6 +76,9 @@ internal sealed class Desktop : IDisposable
         {
             if (enabled) key.SetValue(name, $"\"{Environment.ProcessPath}\" {argument}");
             else key.DeleteValue(name, false);
+            string? expected = enabled ? $"\"{Environment.ProcessPath}\" {argument}" : null;
+            if (!string.Equals(key.GetValue(name) as string, expected, StringComparison.OrdinalIgnoreCase))
+                throw new IOException("登录启动登记校验失败");
         }
         Register("AstralStation.Next", settings.Login, "--login");
         Register("AstralStation.Next.Monitor", settings.Monitor, "--monitor");
@@ -132,11 +136,13 @@ internal sealed class Desktop : IDisposable
         try
         {
             AppendMenu(menu, 0, 1, "打开星间驿站 Next");
+            AppendMenu(menu, 0, 3, Schedule?.Paused == true ? "继续启动安排" : "暂停启动安排");
             AppendMenu(menu, 0, 2, "退出");
             GetCursorPos(out var point);
             SetForegroundWindow(hwnd);
             int selected = TrackPopupMenu(menu, 0x102, point.X, point.Y, 0, hwnd, 0);
             if (selected == 1) window.DispatcherQueue.TryEnqueue(Restore);
+            if (selected == 3) window.DispatcherQueue.TryEnqueue(() => Schedule?.Pause());
             if (selected == 2) window.DispatcherQueue.TryEnqueue(Exit);
         }
         finally { DestroyMenu(menu); }

@@ -8,7 +8,7 @@ internal sealed partial class LaunchController : IDisposable
     public LaunchController(string? folder = null)
     {
         book = new TaskBook(folder ?? LocalData.Root);
-        if (folder is null && book.Error is null) tracking = new SessionWriter("launch");
+        if (folder is null && book.Error is null) { tracking = new SessionWriter("launch"); RestorePlan(); }
     }
     private readonly CancellationTokenSource lifetime = new();
     private readonly SessionWriter? tracking;
@@ -44,6 +44,7 @@ internal sealed partial class LaunchController : IDisposable
     public void Pause()
     {
         Paused = !Paused;
+        SavePlan();
         Journal.Info("启动安排", Paused ? "暂停" : "继续");
         Changed?.Invoke();
     }

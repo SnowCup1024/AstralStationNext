@@ -42,9 +42,20 @@ internal sealed class TaskBook : IDisposable
             Directory.CreateDirectory(folder);
             lease = new FileStream(file + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             if (!File.Exists(file)) return;
-            var items = JsonSerializer.Deserialize<GameTask[]>(File.ReadAllBytes(file)) ?? throw new InvalidDataException();
-            Validate(items);
-            Items = items;
+            static GameTask[] Load(string path)
+            {
+                var items = JsonSerializer.Deserialize<GameTask[]>(File.ReadAllBytes(path)) ?? throw new InvalidDataException();
+                Validate(items);
+                return items;
+            }
+            try { Items = Load(file); }
+            catch (Exception ex) when (ex is InvalidDataException or JsonException)
+            {
+                Items = Load(file+".bak");
+                File.Copy(file,file+".damaged",true);
+                File.Copy(file+".bak",file,true);
+                Journal.Warn("任务库","已从备份恢复任务库");
+            }
         }
         catch (Exception ex)
         {

@@ -37,14 +37,18 @@ begin
   Number := 0;
   Path := '';
   if not RegKeyExists(HKCU, ProductKey) and not RegKeyExists(HKCU, Registration) then Exit;
-  if RegQueryStringValue(HKCU, ProductKey, 'Path', Path) and
+  if RegQueryStringValue(HKCU, ProductKey, 'RuntimePath', Path) and
      RegQueryStringValue(HKCU, ProductKey, 'Version', Version) then
     Number := ParseVersion(Version);
   if (Number = 0) or (Length(Path) < 4) or (Copy(Path, 2, 2) <> ':\') then begin
     Result := '安装登记无效，请先从 Windows 已安装的应用中卸载，再重新安装。';
     Exit;
   end;
-  Path := Normal(Path);
+  if CompareText(ExtractFileName(Path), 'Runtime') <> 0 then begin
+    Result := '安装目录登记无效，请卸载后重新安装。';
+    Exit;
+  end;
+  Path := Normal(ExtractFileDir(Path));
   if Number > Target then
     Result := Format('已安装 Alpha%d，无法降级到 {#VersionName}。', [Number]);
 end;

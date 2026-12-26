@@ -52,15 +52,18 @@ StatusExtractFiles=正在写入文件…
 [Tasks]
 Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked
 
+[Dirs]
+Name: "{app}\Runtime"; Attribs: hidden
+
 [Files]
 #include FileList
 
 [Icons]
-Name: "{userprograms}\{#Product}"; Filename: "{app}\{#ProgramFile}"; IconFilename: "{app}\Assets\App.ico"
-Name: "{userdesktop}\{#Product}"; Filename: "{app}\{#ProgramFile}"; IconFilename: "{app}\Assets\App.ico"; Tasks: desktopicon
+Name: "{userprograms}\{#Product}"; Filename: "{app}\{#ProgramFile}"
+Name: "{userdesktop}\{#Product}"; Filename: "{app}\{#ProgramFile}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\AstralStation.Next"; ValueType: string; ValueName: "Path"; ValueData: "{app}"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\AstralStation.Next"; ValueType: string; ValueName: "RuntimePath"; ValueData: "{app}\Runtime"; Flags: uninsdeletevalue uninsdeletekeyifempty
 Root: HKCU; Subkey: "Software\AstralStation.Next"; ValueType: string; ValueName: "Version"; ValueData: "{#VersionName}"; Flags: uninsdeletevalue uninsdeletekeyifempty
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "AstralStation.Next"; ValueType: none; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "AstralStation.Next.Monitor"; ValueType: none; Flags: uninsdeletevalue

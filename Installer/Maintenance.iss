@@ -17,7 +17,7 @@ var
   I: Integer;
 begin
   Result := True;
-  Name := Normal(ExpandConstant('{app}'));
+  Name := Normal(ExpandConstant('{app}\Runtime'));
   StringChangeEx(Name, '\', '|', True);
   Name := 'Local\AstralStation.Next.Stop.' + Role + '.' + Name;
   Handle := OpenEvent(2, False, Name);
@@ -108,4 +108,17 @@ function ResumeMonitor: Boolean;
 begin
   Result := MonitorStopped and RegValueExists(HKCU,
     'Software\Microsoft\Windows\CurrentVersion\Run', 'AstralStation.Next.Monitor');
+end;
+
+
+function SetFileAttributes(Name: String; Attributes: Cardinal): Boolean;
+  external 'SetFileAttributesW@kernel32.dll stdcall';
+
+procedure CurStepChanged(Step: TSetupStep);
+var
+  DataFile: String;
+begin
+  if Step <> ssDone then Exit;
+  DataFile := ChangeFileExt(ExpandConstant('{uninstallexe}'), '.dat');
+  if not SetFileAttributes(DataFile, 2) then Log('无法隐藏卸载记录 ' + DataFile);
 end;

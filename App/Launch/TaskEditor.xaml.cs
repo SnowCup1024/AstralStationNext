@@ -14,6 +14,7 @@ public sealed partial class TaskEditor : UserControl
     {
         this.original = original;
         InitializeComponent();
+        Target.TextChanged += (_,_) => { if (Target.Text != original?.File) bindings = []; };
         Unloaded += (_,_) => identifying?.Cancel();
         Modes.SelectedItem = Modes.Items[0];
         Modes.SelectionChanged += (_, _) =>
@@ -124,7 +125,7 @@ public sealed partial class TaskEditor : UserControl
                 paths = paths.Append(exe);
             next = next with { ProcessFiles = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray() };
             next.Validate();
-            result = original is null ? next : next with { Id = original.Id, Completed = original.Completed };
+            result = original is null ? next : next with { Id = original.Id, Completed = original.Completed, Skipped = original.Skipped };
             return true;
         }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IOException)

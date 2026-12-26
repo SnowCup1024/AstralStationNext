@@ -52,7 +52,7 @@ public sealed partial class LaunchView
 
     private void ShowActions(FrameworkElement button, GameTask task)
     {
-        var menu = new MenuFlyout();
+        var menu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedRight };
         void Option(string label, Action action, bool enabled = true)
         {
             var item = new MenuFlyoutItem { Text = label, IsEnabled = enabled && controller.Writable };
@@ -75,7 +75,7 @@ public sealed partial class LaunchView
             if (await confirm.ShowAsync() == ContentDialogResult.Primary) controller.Reset();
         });
         Option("编辑任务", async () => await Edit(task), controller.Current != task.Id || controller.Waiting);
-        if (controller.Current != task.Id || controller.Waiting) Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
+        if (controller.Current != task.Id || controller.Waiting) Option(task.Done ? "重置进度" : "标记完成", () => Replace(task with { Skipped = null, Completed = task.Done ? null : task.Cycle(DateTime.Now) }));
         Option(task.Scheduled ? "移出安排" : "加入安排", () => Replace(task with { Scheduled = !task.Scheduled }));
         if (library)
         {

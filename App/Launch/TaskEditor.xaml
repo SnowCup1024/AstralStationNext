@@ -27,7 +27,7 @@
                     <Button Style="{StaticResource IconAction}" Grid.Row="2" Grid.Column="2" ToolTipService.ToolTip="选择进程" AutomationProperties.Name="选择进程">
                         <FontIcon Glyph="&#xE9D9;" FontSize="15"/>
                         <Button.Flyout>
-                            <Flyout Opening="ListProcesses" x:Name="Chooser">
+                            <Flyout Placement="BottomEdgeAlignedRight" Opening="ListProcesses" x:Name="Chooser">
                                 <StackPanel Width="260" Spacing="8">
                                     <TextBox CornerRadius="{StaticResource FieldRadius}" PlaceholderText="搜索进程" x:Name="Filter" TextChanged="FilterChanged"/>
                                     <ListView x:Name="Running" Height="184" IsItemClickEnabled="True" ItemClick="ChooseProcess" SelectionMode="None"/>

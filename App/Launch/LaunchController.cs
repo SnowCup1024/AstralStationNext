@@ -32,7 +32,9 @@ internal sealed partial class LaunchController : IDisposable
         try
         {
             int difference = copy.Count - Items.Count;
+            foreach(var changed in copy.Where(t => !Items.Contains(t))) failed.Remove(changed.Id);
             book.Save(copy);
+            SavePlan();
             if (tracking != null) MonitorWorker.RefreshTargets();
             Notice = null;
             Journal.Info("任务库", difference > 0 ? $"添加 {difference} 项" : difference < 0 ? $"移除 {-difference} 项" : "任务已更新");

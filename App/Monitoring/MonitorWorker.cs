@@ -46,6 +46,7 @@ internal static class MonitorWorker
         WaitHandle[] commands = [stop, signal];
         var last = DateTimeOffset.MinValue;
         int count = -1;
+        var steam = new SteamLink();
         int interval = 2;
         GameTask[] tasks = [];
         DateTime stamp = DateTime.MinValue;
@@ -68,10 +69,13 @@ internal static class MonitorWorker
                     tasks = next;
                     stamp = changed;
                 }
-                interval = tasks.Length + settings.Extra.Length > 0 ? 1 : 10;
-                var scan = ProcessScan.Read(tasks.Concat(settings.Extra));
+                var targets = tasks.Concat(settings.Extra);
+                if (SteamLink.TaskFor(settings) is { } linked) targets = targets.Append(linked);
+                interval = targets.Any() ? 1 : 10;
+                var scan = ProcessScan.Read(targets);
                 var now = DateTimeOffset.Now;
                 writer.Observe(scan, now);
+                steam.Tick(settings,scan,now);
                 if (scan.Found.Count != count || now - last >= TimeSpan.FromSeconds(30))
                 {
                     count = scan.Found.Count;

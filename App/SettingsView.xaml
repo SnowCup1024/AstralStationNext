@@ -15,22 +15,22 @@
                     <ToggleSwitch x:Name="Tracking" Grid.Column="2" Style="{StaticResource SwitchOnly}" AutomationProperties.Name="实时进程监测"/>
                 </Grid>
                 <StackPanel BorderThickness="1" BorderBrush="{StaticResource ActionStroke}" CornerRadius="8" Margin="32,0,0,0" Padding="10,6" Spacing="8">
-                <Grid x:Name="MonitorCommands" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
-                    <Button Style="{StaticResource SubtleButtonStyle}" Padding="0,4" x:Name="ShowGames" HorizontalAlignment="Left">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock x:Name="GameCount" VerticalAlignment="Center"/>
-                            <FontIcon x:Name="GameChevron" FontSize="12" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <StackPanel x:Name="AddCommands" HorizontalAlignment="Right" Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                        <Button Style="{StaticResource ActionButton}" x:Name="Manual" Content="手动添加"/>
-                        <Button Style="{StaticResource ActionButton}" x:Name="Recommend" Content="建议添加"/>
-                        <Button Style="{StaticResource IconAction}" x:Name="Refresh" AutomationProperties.Name="刷新监测" ToolTipService.ToolTip="刷新监测">
-                            <FontIcon Glyph="&#xE72C;" FontSize="15"/>
+                    <Grid x:Name="MonitorCommands" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="0,4" x:Name="ShowGames" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock x:Name="GameCount" VerticalAlignment="Center"/>
+                                <FontIcon x:Name="GameChevron" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Button>
-                    </StackPanel>
-                </Grid>
-                <StackPanel x:Name="Games" Margin="0,4" Visibility="Collapsed" Spacing="10"/>
+                        <StackPanel x:Name="AddCommands" HorizontalAlignment="Right" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Style="{StaticResource ActionButton}" x:Name="Manual" Content="手动添加"/>
+                            <Button Style="{StaticResource ActionButton}" x:Name="Recommend" Content="建议添加"/>
+                            <Button Style="{StaticResource IconAction}" x:Name="Refresh" AutomationProperties.Name="刷新监测" ToolTipService.ToolTip="刷新监测">
+                                <FontIcon Glyph="&#xE72C;" FontSize="15"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel x:Name="Games" Margin="0,4" Visibility="Collapsed" Spacing="10"/>
                 </StackPanel>
             </StackPanel>
             <Border Style="{StaticResource Divider}"/>
@@ -48,32 +48,32 @@
                     <ToggleSwitch x:Name="Tray" Grid.Column="1" Style="{StaticResource SwitchOnly}" AutomationProperties.Name="最小化到托盘"/>
                 </Grid>
                 <Grid MinHeight="40" ColumnDefinitions="*,Auto" Margin="32,0,0,0">
-                    <TextBlock Text="关闭窗口时" VerticalAlignment="Center"/>
-                    <local:DownChoice Grid.Column="1" Width="174" VerticalAlignment="Center" x:Name="Closing"/>
+                    <TextBlock Text="关闭窗口时" VerticalAlignment="Top" Margin="0,10,0,0"/>
+                    <local:DownChoice Grid.Column="1" Width="174" VerticalAlignment="Top" Margin="0,4" x:Name="Closing"/>
                 </Grid>
                 <Grid MinHeight="40" ColumnDefinitions="*,Auto" Margin="32,0,0,0">
-                    <TextBlock Text="启动安排完成后" VerticalAlignment="Center"/>
-                    <local:DownChoice Grid.Column="1" Width="174" VerticalAlignment="Center" x:Name="After"/>
+                    <TextBlock Text="启动安排完成后" VerticalAlignment="Top" Margin="0,10,0,0"/>
+                    <local:DownChoice Grid.Column="1" Width="174" VerticalAlignment="Top" Margin="0,4" x:Name="After"/>
                 </Grid>
                 <Grid x:Name="ExitRow" MinHeight="40" ColumnDefinitions="*,Auto" Margin="32,0,0,0" Visibility="Collapsed">
                     <TextBlock Text="退出倒计时（秒）" VerticalAlignment="Center"/>
-                    <NumberBox x:Name="Seconds" Minimum="1" Maximum="3600" SpinButtonPlacementMode="Compact" Width="174" Grid.Column="1"/>
+                    <NumberBox x:Name="Seconds" CornerRadius="{StaticResource FieldRadius}" Minimum="1" Maximum="3600" SpinButtonPlacementMode="Compact" Width="174" Grid.Column="1"/>
                 </Grid>
             </StackPanel>
             <Border Style="{StaticResource Divider}"/>
             <StackPanel Spacing="8">
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Grid x:Name="StorageSection" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
                     <FontIcon Glyph="&#xE8B7;" FontSize="17" Width="18" Height="26" VerticalAlignment="Top"/>
                     <StackPanel Grid.Column="1" Spacing="3">
                         <TextBlock Text="本地数据与日志" FontSize="18" FontWeight="Normal"/>
                         <TextBlock x:Name="DataPath" FontSize="12" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
+                    <StackPanel x:Name="StorageActions" Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource ActionButton}" Click="OpenFolder" Content="数据目录"/>
+                        <Button Style="{StaticResource ActionButton}" Click="OpenFolder" Tag="Logs" Content="日志目录"/>
+                        <Button Style="{StaticResource ActionButton}" Click="ViewLogs" Content="查看日志"/>
+                    </StackPanel>
                 </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Style="{StaticResource ActionButton}" Click="OpenFolder" Content="数据目录"/>
-                    <Button Style="{StaticResource ActionButton}" Click="OpenFolder" Tag="Logs" Content="日志目录"/>
-                    <Button Style="{StaticResource ActionButton}" Click="ViewLogs" Content="查看日志"/>
-                </StackPanel>
                 <TextBlock x:Name="StorageError" Visibility="Collapsed" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             <Border Style="{StaticResource Divider}"/>

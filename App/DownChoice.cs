@@ -51,8 +51,9 @@ public sealed partial class DownChoice : UserControl
     }
     private void Expand(bool open)
     {
+        if (values.Count == 0) open = false;
         arrow.Glyph = open ? "\uE70E" : "\uE70D";
         list.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        if (open) list.ScrollIntoView(SelectedItem);
+        if (open && SelectedItem != null) list.ScrollIntoView(SelectedItem);
     }
 }

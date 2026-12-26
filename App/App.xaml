@@ -59,13 +59,6 @@
                 <Setter Property="CornerRadius" Value="10"/>
                 <Setter Property="Padding" Value="0"/>
             </Style>
-            <Style x:Key="ChoiceField" TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
-                <Setter Property="CornerRadius" Value="{StaticResource FieldRadius}"/>
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="BorderBrush" Value="{StaticResource ActionStroke}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="FontWeight" Value="Normal"/>
-            </Style>
             <Style x:Key="SwitchOnly" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
                 <Setter Property="MinWidth" Value="0"/>
                 <Setter Property="Width" Value="40"/>

@@ -6,7 +6,7 @@
             <TextBlock Text="启动管理" Style="{StaticResource Heading}"/>
             <Button Style="{StaticResource ActionButton}" x:Name="Create" HorizontalAlignment="Right">
                 <Button.Flyout>
-                    <MenuFlyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
                         <MenuFlyoutItem Text="建议添加" Click="AutoAdd"/>
                         <MenuFlyoutItem Text="手动添加" Click="AddTask"/>
                     </MenuFlyout>

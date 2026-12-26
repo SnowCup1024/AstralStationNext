@@ -59,7 +59,7 @@ public static class SteamBridge
         // request into permission to open a launcher; malformed requests also fail closed.
         var request = LocalData.Read<SteamAttachRequest>(file)!;
         if (request.Schema != 1 || !Guid.TryParseExact(request.Id, "N", out _) || request.RequestedAt == default
-            || !string.Equals(request.GamePath, gamePath, StringComparison.OrdinalIgnoreCase))
+            || !string.Equals(request.GamePath, Path.GetFullPath(gamePath), StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("自动联动请求无效，已停止等待，不会打开启动器。");
         File.Delete(file);
         return true;
@@ -146,6 +146,7 @@ public static class SteamBridge
     }
     public static void ReportError(string config, Exception error)
     {
+        Journal.Error("Steam","联动失败",error);
         try { LocalData.Write(Path.Combine(Path.GetDirectoryName(config)!, "bridge-error.json"), new { Time = DateTimeOffset.Now, Message = error.Message }); } catch { }
     }
     [DllImport("kernel32.dll", SetLastError = true)] private static extern nint OpenProcess(uint access, bool inherit, int pid);

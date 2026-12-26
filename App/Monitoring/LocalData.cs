@@ -5,6 +5,7 @@ namespace AstralStation.Next;
 internal sealed record Preferences
 {
     public bool Monitor { get; init; }
+    public string? LinkedGame { get; init; }
     public bool Login { get; init; }
     public bool Tray { get; init; }
     public bool CloseToTray { get; init; }

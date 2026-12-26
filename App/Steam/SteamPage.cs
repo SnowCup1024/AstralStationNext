@@ -11,6 +11,8 @@ internal sealed partial class SteamPage : UserControl
     private readonly TextBlock status = new() { TextWrapping=TextWrapping.Wrap };
     private readonly DownChoice account = new(), library = new();
     private readonly TextBox steam = Field(), launcher = Field(), game = Field();
+    private readonly ToggleSwitch link = new() { Style=StyleOf("SwitchOnly") };
+    private bool updating;
     private SteamLaunch service = null!;
     private readonly Desktop desktop;
 
@@ -40,6 +42,30 @@ internal sealed partial class SteamPage : UserControl
         });
         copy.HorizontalAlignment=HorizontalAlignment.Right;
         body.Children.Add(copy);
+        body.Children.Add(new Border { Style=StyleOf("Divider") });
+        Row("时长联动",link);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(link,"Steam 时长联动");
+        link.IsOn = desktop.Settings.LinkedGame != null;
+        link.Toggled += (_,_) =>
+        {
+            if (updating) return;
+            updating = true;
+            try
+            {
+                string? path = null;
+                if (link.IsOn)
+                {
+                    var saved = new SteamLaunch();
+                    var result = saved.ConfigurationStatus();
+                    if (!result.Ready) throw new InvalidOperationException(result.Message);
+                    path = SteamRuntime.Read(saved.ConfigPath).GamePath;
+                }
+                desktop.Save(desktop.Settings with { LinkedGame=path, Monitor=link.IsOn || desktop.Settings.Monitor });
+                status.Text=desktop.Error ?? (link.IsOn ? "已启用后台监测" : "时长联动已关闭");
+            }
+            catch(Exception ex) { status.Text=ex.Message; }
+            finally { link.IsOn=desktop.Settings.LinkedGame!=null; updating=false; }
+        };
         Loaded += async (_,_) => await Guard(Scan);
     }
 
@@ -117,6 +143,8 @@ internal sealed partial class SteamPage : UserControl
         launcher.Text=await Pick("官方启动器",await Task.Run(()=>SteamLaunch.Detect(true,cfg.Launcher)),cfg.Launcher);
         game.Text=await Pick("游戏目录",await Task.Run(()=>SteamLaunch.Detect(false,cfg.GameDirectory)),cfg.GameDirectory);
         status.Text=service.Configured() ? "配置已就绪" : "尚未完成配置";
+        if (link.IsOn && !desktop.Settings.Monitor) status.Text="后台监测已关闭，联动已暂停";
+        else if (SteamBridge.Running && await SteamBridge.Query(service.ConfigPath) is { } state) status.Text=state.Error ?? state.State;
     }
 
     private async Task Change(bool undo)
@@ -141,6 +169,7 @@ internal sealed partial class SteamPage : UserControl
             Content=new ScrollViewer { Content=preview,MaxHeight=300,Width=360 },PrimaryButtonText="确认",CloseButtonText="取消" };
         if (await confirm.ShowAsync()!=ContentDialogResult.Primary) return;
         service.Apply(plan);
+        if (undo && link.IsOn) link.IsOn=false;
         status.Text=undo ? "已撤销配置" : "已应用，请在 Steam 游戏属性中填写启动选项";
     }
 }

@@ -80,7 +80,7 @@ public sealed partial class TaskEditor
             var candidates = found.ToArray();
             if (candidates.Length > 1)
             {
-                var pick = new Microsoft.UI.Xaml.Controls.MenuFlyout();
+                var pick = new Microsoft.UI.Xaml.Controls.MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Bottom };
                 foreach (var path in candidates)
                 {
                     var item = new Microsoft.UI.Xaml.Controls.MenuFlyoutItem { Text = Path.GetFileName(path) };

@@ -9,6 +9,14 @@ public sealed partial class SettingsView
 {
     private void Configure(Desktop desktop, LaunchController controller)
     {
+        StorageSection.SizeChanged += (_,args) =>
+        {
+            bool compact = args.NewSize.Width < 650;
+            Grid.SetRow(StorageActions,compact ? 1 : 0);
+            Grid.SetColumn(StorageActions,compact ? 0 : 2);
+            Grid.SetColumnSpan(StorageActions,compact ? 3 : 1);
+            StorageActions.Margin = new(0,compact ? 8 : 0,0,0);
+        };
         MonitorCommands.SizeChanged += (_, args) =>
         {
             bool stack = args.NewSize.Width < 408;
@@ -82,6 +90,9 @@ public sealed partial class SettingsView
         {
             var targets = Targets();
             bool open = Games.Visibility == Visibility.Visible;
+            var linked = SteamLink.TaskFor(desktop.Settings);
+            bool includeLinked = linked != null && !targets.Any(t => string.Equals(t.File,linked.File,StringComparison.OrdinalIgnoreCase));
+            if (includeLinked) targets = [.. targets,linked!];
             GameCount.Text = $"监测清单（{targets.Length}）";
             ShowGames.IsEnabled = targets.Length > 0;
             if (targets.Length == 0) Games.Visibility = Visibility.Collapsed;
@@ -91,6 +102,11 @@ public sealed partial class SettingsView
             if (!open) return;
             foreach (var target in targets)
             {
+                if (target == linked)
+                {
+                    Games.Children.Add(MonitorRow.Create(target,true,EditTime,()=>{},"Steam"));
+                    continue;
+                }
                 bool fromLibrary = controller.Items.Any(t => t.Id == target.Id);
                 Games.Children.Add(MonitorRow.Create(target, fromLibrary, EditTime,
                     () => SetExtra(desktop.Settings.Extra.Where(t => t.Id != target.Id))));

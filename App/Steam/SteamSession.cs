@@ -28,6 +28,7 @@ internal sealed class SteamSession(string configPath)
         try
         {
             runtime = SteamRuntime.Read(configPath);
+            Journal.Info("Steam","开始等待游戏");
             bool attachOnly = SteamBridge.TakeAttach(configPath, runtime.GamePath);
             identity = SteamBridge.Identity(Environment.ProcessId) ?? throw new IOException("无法读取 Steam 等待进程身份。");
             server = Serve(cancellation);
@@ -71,6 +72,7 @@ internal sealed class SteamSession(string configPath)
         catch (Exception ex) { SteamBridge.ReportError(configPath, ex); }
         finally
         {
+            Journal.Info("Steam","结束等待");
             cancellation.Cancel();
             if (server is not null) try { await server; } catch (OperationCanceledException) { }
             if (ownedLauncher is not null)

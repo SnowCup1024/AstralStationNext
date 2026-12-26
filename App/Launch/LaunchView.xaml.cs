@@ -67,7 +67,7 @@ public sealed partial class LaunchView : UserControl
         CurrentName.Visibility = active == null || library ? Visibility.Collapsed : Visibility.Visible;
         bool complete = items.Count > 0 && done == items.Count && !controller.Busy;
         bool blocked = items.Any(t => controller.Failed(t) || t.IsSkipped);
-        Caption.Text = items.Count == 0 ? "暂无安排" : controller.Paused ? "已暂停" :
+        Caption.Text = items.Count == 0 ? "暂无安排" : controller.Paused && (!controller.Busy || controller.Waiting) ? "已暂停" :
             controller.Busy ? controller.State : complete ? "已完成" : blocked ? "待处理" : "待启动";
         Ring.Visibility = done == 0 ? Visibility.Collapsed : Visibility.Visible;
         Ring.StrokeDashArray = new DoubleCollection { 55 * Math.PI * done / Math.Max(1, items.Count), 200 };

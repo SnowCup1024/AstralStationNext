@@ -11,7 +11,7 @@ internal sealed partial class LaunchController
     private GameTask? requested;
     private int revision;
     public bool Waiting { get; private set; }
-    public bool Failed(GameTask task) => failed.TryGetValue(task.Id,out var day) && day == task.Cycle(DateTime.Now);
+    public bool Failed(GameTask task) => !task.Done && !task.IsSkipped && failed.TryGetValue(task.Id,out var day) && day == task.Cycle(DateTime.Now);
     public void Enable(Func<bool> hold)
     {
         if (timer != null) return;
@@ -89,10 +89,11 @@ internal sealed partial class LaunchController
                 token.ThrowIfCancellationRequested();
                 if (QueueMode && (requested != null || Paused || interacting() || Next() != task)) return;
                 if (present) break;
-                if (resume) return;
+                if (resume) { tracking?.Observe(new Snapshot([],new()),DateTimeOffset.Now); return; }
                 if (delay-- > 0) { await Task.Delay(1000,token); continue; }
                 Waiting = false;
                 SavePlan(task.Id);
+                if (Notice != null) return;
                 Start(task);
                 Journal.Info("启动安排",$"发起启动（{task.Id:N}）");
                 Report("等待进程");

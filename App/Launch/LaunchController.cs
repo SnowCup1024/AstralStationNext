@@ -36,7 +36,7 @@ internal sealed class LaunchController : IDisposable
             Notice = null;
             Journal.Info("任务库", difference > 0 ? $"添加 {difference} 项" : difference < 0 ? $"移除 {-difference} 项" : "任务已更新");
         }
-        catch (Exception ex) { Notice = "保存失败 · " + ex.Message; Journal.Error("任务库", "保存失败", ex); }
+        catch (Exception ex) { Notice = "保存失败，" + ex.Message; Journal.Error("任务库", "保存失败", ex); }
         Changed?.Invoke();
     }
 
@@ -85,7 +85,7 @@ internal sealed class LaunchController : IDisposable
                 if (!present)
                 {
                     Start(task);
-                    Journal.Info("启动安排", $"发起启动 · {task.Id:N}");
+                    Journal.Info("启动安排", $"发起启动，{task.Id:N}");
                     Report("等待进程");
                     var clock = Stopwatch.StartNew();
                     do
@@ -93,12 +93,12 @@ internal sealed class LaunchController : IDisposable
                         await Task.Delay(500, token);
                         present = await Task.Run(() => Running(task), token);
                     } while (!present && clock.Elapsed.TotalSeconds < task.Timeout);
-                    if (!present) throw new TimeoutException($"{task.Name} · 未检测到目标进程");
+                    if (!present) throw new TimeoutException($"{task.Name}，未检测到目标进程");
                 }
                 token.ThrowIfCancellationRequested();
                 book.Save(Items.Select(t => t.Id == task.Id ? t with { Completed = t.Cycle(DateTime.Now) } : t));
                 Report("运行中");
-                Journal.Info("启动安排", $"已确认运行 · {task.Id:N}");
+                Journal.Info("启动安排", $"已确认运行，{task.Id:N}");
                 while (true)
                 {
                     var snapshot = await Task.Run(() => ProcessScan.Read([task]), token);

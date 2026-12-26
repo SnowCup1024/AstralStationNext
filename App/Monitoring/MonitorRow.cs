@@ -9,20 +9,20 @@ internal static class MonitorRow
     public static Grid Create(GameTask target, bool fromLibrary, Func<GameTask, Task> editTime, Action removeTarget)
     {
         var row = new Grid { ColumnSpacing = 8 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.Children.Add(GameVisual.Icon(target.File, 34));
         row.ColumnDefinitions.Add(new ColumnDefinition());
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var details = new StackPanel { Spacing = 3 };
-        details.Children.Add(new TextBlock { Text = target.Name, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+        details.Children.Add(new TextBlock { Text = $"{target.Name}（重置时间：{target.Reset:hh\\:mm}）", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis });
-        var path = new TextBlock { Text = $"{target.Reset:hh\\:mm}   ·   {target.File}",
-            TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12, Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] };
-        ToolTipService.SetToolTip(path, target.File);
-        details.Children.Add(path);
+        details.Children.Add(GameVisual.PathLabel(target.File));
+        Grid.SetColumn(details, 1);
         row.Children.Add(details);
         if (fromLibrary)
         {
             var source = new TextBlock { Text = "任务库", VerticalAlignment = VerticalAlignment.Center, FontSize = 12, Opacity = .66 };
-            Grid.SetColumn(source, 1);
+            Grid.SetColumn(source, 2);
             row.Children.Add(source);
         }
         else
@@ -36,7 +36,7 @@ internal static class MonitorRow
             menu.Items.Add(edit);
             menu.Items.Add(remove);
             more.Flyout = menu;
-            Grid.SetColumn(more, 1);
+            Grid.SetColumn(more, 2);
             row.Children.Add(more);
         }
         return row;

@@ -36,7 +36,7 @@ internal static class GameDiscovery
         return results.Values.ToArray();
     }
 
-    internal static GameTask[] Find(string? directory) => Scan(directory is null ? Roots() : [directory]);
+    internal static GameTask[] Find() => Scan(Roots());
 
     private static IEnumerable<string> Roots()
     {

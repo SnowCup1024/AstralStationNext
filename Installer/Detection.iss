@@ -113,7 +113,7 @@ begin
   end else begin
     ModeName := '同版本修复';
     Verb := '修复';
-    Description := '{#VersionName}  ·  校验并修复程序文件';
+    Description := '{#VersionName}（校验并修复程序文件）';
   end;
   Log(ModeName + ' ' + Description);
 end;

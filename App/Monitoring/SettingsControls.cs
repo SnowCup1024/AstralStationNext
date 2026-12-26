@@ -25,7 +25,7 @@ public sealed partial class SettingsView
             {
                 var status = LocalData.Read<MonitorStatus>("monitor-status.json");
                 Health.Text = status is null || DateTimeOffset.Now - status.Time > TimeSpan.FromSeconds(45)
-                    ? "等待后台响应" : status.Error ?? $"监测中   ·   {status.Count} 个进程运行";
+                    ? "等待后台响应" : status.Error ?? $"监测中（{status.Count} 个进程运行）";
             }
             catch (Exception) { Health.Text = "状态不可用"; }
         }
@@ -69,7 +69,10 @@ public sealed partial class SettingsView
         {
             var targets = Targets();
             bool open = Games.Visibility == Visibility.Visible;
-            ShowGames.Content = $"监测清单  {targets.Length}   {(open ? "−" : "+")}";
+            ShowGames.Content = $"监测清单（{targets.Length}）";
+            ShowGames.IsEnabled = targets.Length > 0;
+            if (targets.Length == 0) Games.Visibility = Visibility.Collapsed;
+            else ShowGames.Content += open ? "⌃" : "⌄";
             Games.Children.Clear();
             if (!open) return;
             foreach (var target in targets)

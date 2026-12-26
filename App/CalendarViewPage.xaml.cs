@@ -24,10 +24,10 @@ public sealed partial class CalendarViewPage : UserControl
         timer.Tick += (_, _) => Reload();
         SizeChanged += (_, _) =>
         {
-            bool narrow = ActualWidth < 655;
+            bool narrow = ActualWidth < 700;
             Daily.BorderThickness = narrow ? new(0,1,0,0) : new(1,0,0,0);
-            Daily.Padding = narrow ? new(0,12,0,0) : new(14,0,0,0);
-            MonthPanel.Margin = narrow ? new(0) : new(0,14,14,0);
+            Daily.Padding = narrow ? new(0,12,0,0) : new(20,0,0,0);
+            MonthPanel.Margin = narrow ? new(0) : new(0,0,20,0);
             Grid.SetRow(Daily, narrow ? 1 : 0);
             Grid.SetColumn(Daily, narrow ? 0 : 1);
             Grid.SetColumnSpan(Daily, narrow ? 2 : 1);
@@ -100,7 +100,7 @@ public sealed partial class CalendarViewPage : UserControl
         {
             var date = start.AddDays(i);
             bool chosen = date == selected;
-            var color = chosen ? BrushFor("TextOnAccentFillColorPrimaryBrush") : BrushFor(date == Now ? "AccentTextFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
+            var color = date > Now ? BrushFor("TextFillColorDisabledBrush") : chosen ? BrushFor("TextOnAccentFillColorPrimaryBrush") : BrushFor(date == Now ? "AccentTextFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
             var label = new Grid { Width = 32, Height = 32 };
             label.Children.Add(new TextBlock { Text = date.Day.ToString(), Foreground = color,
                 FontWeight = date == Now || chosen ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
@@ -108,9 +108,8 @@ public sealed partial class CalendarViewPage : UserControl
             if (dates.Contains(date))
                 label.Children.Add(new Border { Height = 4, Width = 4, CornerRadius = new(2), Background = chosen ? color : BrushFor("AccentTextFillColorPrimaryBrush"),
                     VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0,0,0,2), HorizontalAlignment = HorizontalAlignment.Center });
-            var button = new Button { Content = label, Padding = new(0), CornerRadius = new(4), BorderThickness = new(0),
-                IsEnabled = date <= Now, HorizontalAlignment = HorizontalAlignment.Center,
-                Background = chosen ? BrushFor("AccentFillColorDefaultBrush") : new SolidColorBrush(Microsoft.UI.Colors.Transparent) };
+            var button = new Button { Content = label, Padding = new(0), Style = (Style)Application.Current.Resources[chosen ? "AccentButtonStyle" : "SubtleButtonStyle"], CornerRadius = new(18), BorderThickness = new(0),
+                IsEnabled = date <= Now, HorizontalAlignment = HorizontalAlignment.Center };
             AutomationProperties.SetName(button, $"{date:M月d日}" + (dates.Contains(date) ? " 有记录" : ""));
             button.Click += (_, _) => Select(date);
             Put(button, 7 + offset + i);
@@ -119,13 +118,14 @@ public sealed partial class CalendarViewPage : UserControl
 
     private void RenderDay(List<Interval> rows)
     {
-        DateLabel.Text = selected.ToString("M 月 d 日  ddd", CultureInfo.GetCultureInfo("zh-CN"));
+        DateLabel.Text = selected.ToString("M 月 d 日（ddd）", CultureInfo.GetCultureInfo("zh-CN"));
         Total.Text = History.Format(History.Duration(rows));
         Groups.Children.Clear();
         var groups = rows.GroupBy(r => r.Record.File, StringComparer.OrdinalIgnoreCase).ToList();
-        Summary.Text = $"{groups.Count} 个程序   ·   {rows.Count} 次运行";
+        Summary.Text = $"{groups.Count} 个程序（{rows.Count} 次运行）";
+        Summary.Visibility = Totals.Visibility = groups.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         Empty.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var group in groups)
+        foreach (var group in groups.OrderByDescending(g => History.Duration(g)))
             Groups.Children.Add(DailyRuns.Create(group, selected, expanded));
     }
 }

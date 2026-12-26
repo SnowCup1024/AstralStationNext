@@ -1,10 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
-using Windows.Storage;
-using Windows.Storage.FileProperties;
-
 namespace AstralStation.Next;
 
 public sealed partial class LaunchView : UserControl
@@ -82,7 +78,7 @@ public sealed partial class LaunchView : UserControl
     {
         string status = controller.Current == task.Id ? controller.State :
             library ? task.Scheduled ? $"等待 {task.Delay} 秒" : "未安排" : task.Done ? "已完成" : "待启动";
-        return $"{status}   ·   {task.Reset:hh\\:mm} 重置";
+        return $"{status}（重置时间：{task.Reset:hh\\:mm}）";
     }
 
     private async void RunPlan(object sender, RoutedEventArgs e)
@@ -91,20 +87,13 @@ public sealed partial class LaunchView : UserControl
         else await controller.RunAsync();
     }
 
-    private async void LoadIcon(FrameworkElement sender, DataContextChangedEventArgs args)
+    private void LoadIcon(FrameworkElement sender, DataContextChangedEventArgs args)
     {
-        var image = (Image)sender;
-        image.Source = null;
-        if (image.DataContext is not Entry row) return;
-        try
-        {
-            var file = await StorageFile.GetFileFromPathAsync(row.Task.File);
-            using var icon = await file.GetThumbnailAsync(ThumbnailMode.SingleItem, 96);
-            if (icon is null) return;
-            var bitmap = new BitmapImage();
-            await bitmap.SetSourceAsync(icon);
-            if (ReferenceEquals(image.DataContext, row)) image.Source = bitmap;
-        }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+        if (args.NewValue is Entry row) GameVisual.Load((Image)sender, row.Task.File);
+    }
+
+    private void BindPath(FrameworkElement sender, DataContextChangedEventArgs args)
+    {
+        if (args.NewValue is Entry row) GameVisual.BindPath((TextBlock)sender, row.Task.File);
     }
 }

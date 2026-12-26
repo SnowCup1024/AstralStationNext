@@ -56,7 +56,7 @@ internal sealed class Desktop : IDisposable
             next.Save();
             if (next.Monitor || old.Monitor) MonitorWorker.Apply(next.Monitor, next.Monitor && !old.Monitor);
             Settings = next;
-            Journal.Info("设置", $"监测 {next.Monitor} · 独立监测项 {next.Extra.Length} · 登录 {next.Login} · 托盘 {next.Tray} · 关闭收起 {next.CloseToTray} · 自动退出 {next.AutoExit}");
+            Journal.Info("设置", $"监测 {next.Monitor}，独立监测项 {next.Extra.Length}，登录 {next.Login}，托盘 {next.Tray}，关闭收起 {next.CloseToTray}，自动退出 {next.AutoExit}");
             Error = null;
         }
         catch (Exception ex)
@@ -64,7 +64,7 @@ internal sealed class Desktop : IDisposable
             Error = ex.Message;
             Journal.Error("设置", "变更失败", ex);
             try { old.Save(); Login(old); SetTray(old.Tray); MonitorWorker.Apply(old.Monitor); }
-            catch (Exception rollback) { Error += " · " + rollback.Message; Journal.Error("设置", "撤销失败", rollback); }
+            catch (Exception rollback) { Error += "，" + rollback.Message; Journal.Error("设置", "撤销失败", rollback); }
         }
     }
 

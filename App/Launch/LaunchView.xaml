@@ -4,10 +4,10 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*">
         <Grid>
             <TextBlock Text="启动管理" Style="{StaticResource Heading}"/>
-            <Button x:Name="Create" HorizontalAlignment="Right">
+            <Button x:Name="Create" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Right">
                 <Button.Flyout>
                     <MenuFlyout>
-                        <MenuFlyoutItem Text="自动添加" Click="AutoAdd"/>
+                        <MenuFlyoutItem Text="建议添加" Click="AutoAdd"/>
                         <MenuFlyoutItem Text="手动添加" Click="AddTask"/>
                     </MenuFlyout>
                 </Button.Flyout>
@@ -18,8 +18,12 @@
             </Button>
         </Grid>
         <SelectorBar Grid.Row="1" x:Name="Tabs" Margin="-10,6,0,8">
-            <SelectorBarItem Text="启动安排"/>
-            <SelectorBarItem Text="任务库"/>
+            <SelectorBarItem AutomationProperties.Name="启动安排">
+                <SelectorBarItem.Child><TextBlock Text="启动安排" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
+            </SelectorBarItem>
+            <SelectorBarItem AutomationProperties.Name="任务库">
+                <SelectorBarItem.Child><TextBlock Text="任务库" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
+            </SelectorBarItem>
         </SelectorBar>
         <TextBlock Grid.Row="2" x:Name="Notice" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
         <Grid Grid.Row="3" x:Name="Body" ColumnDefinitions="Auto,*">
@@ -56,9 +60,9 @@
                                     <FontIcon Glyph="&#xE7FC;" FontSize="21" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     <Image DataContextChanged="LoadIcon" Stretch="UniformToFill"/>
                                 </Grid>
-                                <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Task.Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Task.File}" ToolTipService.ToolTip="{Binding Task.File}" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
+                                <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Task.Name}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock DataContextChanged="BindPath" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12"/>
                                     <TextBlock Text="{Binding Detail}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Click="More" Padding="10,0" AutomationProperties.Name="任务操作">

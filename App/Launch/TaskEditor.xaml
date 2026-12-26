@@ -3,8 +3,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid RowDefinitions="Auto,*,Auto" MinWidth="360" RowSpacing="8">
         <SelectorBar x:Name="Modes" Margin="-10,0,0,0">
-            <SelectorBarItem Text="任务信息"/>
-            <SelectorBarItem Text="启动选项"/>
+            <SelectorBarItem AutomationProperties.Name="任务信息">
+                <SelectorBarItem.Child><TextBlock Text="任务信息" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
+            </SelectorBarItem>
+            <SelectorBarItem AutomationProperties.Name="启动选项">
+                <SelectorBarItem.Child><TextBlock Text="启动选项" Style="{StaticResource TabLabel}"/></SelectorBarItem.Child>
+            </SelectorBarItem>
         </SelectorBar>
         <ScrollViewer Grid.Row="1" x:Name="Fields" VerticalScrollBarVisibility="Auto">
             <Grid Padding="0,0,10,0">

@@ -8,7 +8,11 @@ namespace AstralStation.Next;
 internal record LogEntry(DateTimeOffset Time, string Level, string Component, string Version,
     string Area, string Event, string? Detail)
 {
-    public string Text => $"{Time:HH:mm:ss}   {Level}   {Component} · {Area}   {Event}   {Detail}".TrimEnd();
+    public Microsoft.UI.Xaml.Visibility DetailVisibility => string.IsNullOrWhiteSpace(Detail)
+        ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+    public string Clock => Time.ToString("HH:mm:ss");
+    public string Category => $"{Component}（{Area}）";
+    public string Text => $"{Time:HH:mm:ss}   {Level}   {Category}   {Event}   {Detail}".TrimEnd();
 }
 
 internal static class Journal
@@ -38,7 +42,7 @@ internal static class Journal
         if (cause.GetType().Name == "XamlParseException")
         {
             var property = Regex.Match(cause.Message, @"\bMicrosoft\.UI\.Xaml\.[A-Za-z0-9_.]{1,150}\b");
-            if (property.Success) message += " · " + property.Value;
+            if (property.Success) message += "（" + property.Value + "）";
         }
         Write("错误", area, message, $"{cause.GetType().Name} 0x{cause.HResult:X8} {frames}");
     }

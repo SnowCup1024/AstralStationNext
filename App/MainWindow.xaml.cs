@@ -59,6 +59,7 @@ public sealed partial class MainWindow : Window
             if (args.SelectedItem is not NavigationViewItem item) return;
             Surface.Content = item.Tag switch
             {
+                "steam" => new SteamPage(Desktop),
                 "calendar" => new CalendarViewPage(),
                 "settings" => new SettingsView(Desktop, controller),
                 "about" => new AboutView(),

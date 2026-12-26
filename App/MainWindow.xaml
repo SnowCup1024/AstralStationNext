@@ -17,6 +17,9 @@
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="启动管理" Tag="launch" Icon="Play"/>
                 <NavigationViewItem Content="运行日历" Tag="calendar" Icon="Calendar"/>
+                <NavigationViewItem Content="Steam 启动国服" Tag="steam">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE7FC;"/></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="设置" Tag="settings" Icon="Setting"/>

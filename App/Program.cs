@@ -13,6 +13,12 @@ internal static class Program
             if (e.ExceptionObject is Exception ex) Journal.Error("系统", "未处理异常", ex);
         };
         TaskScheduler.UnobservedTaskException += (_, e) => Journal.Error("系统", "异步操作异常", e.Exception);
+        if (args is ["--steam-bridge","--config",var file,..])
+        {
+            if (string.Equals(file,SteamBridge.DefaultConfigPath,StringComparison.OrdinalIgnoreCase))
+                new SteamSession(SteamBridge.DefaultConfigPath).Run().GetAwaiter().GetResult();
+            return;
+        }
         if (args is ["--monitor"])
         {
             MonitorWorker.Run();

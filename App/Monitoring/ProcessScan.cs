@@ -26,7 +26,8 @@ internal static class ProcessScan
         if (rules.Count == 0) return result;
         using var self = Process.GetCurrentProcess();
         int session = self.SessionId;
-        foreach (var process in Process.GetProcesses())
+        foreach (var key in rules)
+        foreach (var process in Process.GetProcessesByName(key.Key))
         {
             using (process)
             {
@@ -34,7 +35,7 @@ internal static class ProcessScan
                 try
                 {
                     name = process.ProcessName;
-                    if (!rules.Contains(name) || process.SessionId != session) continue;
+                    if (!name.Equals(key.Key,StringComparison.OrdinalIgnoreCase) || process.SessionId != session) continue;
                     var handle = OpenProcess(0x1000, false, process.Id);
                     if (handle == 0) { if (!process.HasExited) result.Uncertain.Add(name); continue; }
                     try

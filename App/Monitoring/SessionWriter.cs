@@ -20,13 +20,24 @@ internal sealed class SessionWriter(string channel)
         var found = snapshot.Found.ToDictionary(o => o.Key);
         foreach (var old in active.Values.ToArray())
         {
+            if (now < old.End || now - old.End > TimeSpan.FromSeconds(30))
+            {
+                Finish(old);
+                continue;
+            }
             if (found.ContainsKey(old.Key)) { active[old.Key] = old with { End = now }; continue; }
             if (snapshot.Uncertain.Contains(Path.GetFileNameWithoutExtension(old.File))) continue;
             Finish(recovering ? old : old with { End = now });
         }
         foreach (var o in snapshot.Found)
         {
-            if (active.TryAdd(o.Key, new(o.Key, o.Name, o.File, o.Reset, now, now, Guid.NewGuid())))
+            var start = now;
+            if (long.TryParse(o.Key.Split('-').Last(),out var created) && created > 0 && created <= now.ToFileTime())
+            {
+                var actual = DateTimeOffset.FromFileTime(created);
+                if (now - actual <= TimeSpan.FromSeconds(2)) start = actual;
+            }
+            if (active.TryAdd(o.Key, new(o.Key, o.Name, o.File, o.Reset, start, now, Guid.NewGuid())))
             {
                 dirty = true;
                 Journal.Info("运行记录", $"开始记录，{o.Key}");
@@ -52,7 +63,7 @@ internal sealed class SessionWriter(string channel)
 
     public void Stop()
     {
-        if (active is null) return;
+        active ??= (LocalData.Read<Session[]>(checkpoint) ?? []).ToDictionary(s => s.Key);
         foreach (var run in active.Values.ToArray()) Finish(run);
         if (dirty) Save(DateTimeOffset.Now);
     }

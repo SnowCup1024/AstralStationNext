@@ -8,6 +8,16 @@ internal static class MonitorWorker
 {
     private const string Gate = @"Local\AstralStation.Next.Monitor";
     private const string Refresh = Gate + ".Refresh";
+    public static void RefreshTargets()
+    {
+        try
+        {
+            if (EventWaitHandle.TryOpenExisting(Refresh,out var signal))
+                using (signal) signal.Set();
+        }
+        catch (Exception ex) { Journal.Error("监测","刷新目标失败",ex); }
+    }
+
     public static void Apply(bool enabled, bool restarting = false)
     {
         using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, Refresh);
@@ -36,6 +46,9 @@ internal static class MonitorWorker
         WaitHandle[] commands = [stop, signal];
         var last = DateTimeOffset.MinValue;
         int count = -1;
+        int interval = 2;
+        GameTask[] tasks = [];
+        DateTime stamp = DateTime.MinValue;
         while (true)
         {
             try
@@ -47,7 +60,15 @@ internal static class MonitorWorker
                     if (Preferences.Read().Monitor) continue;
                     break;
                 }
-                var tasks = LocalData.Read<GameTask[]>("tasks.json") ?? [];
+                var changed = File.GetLastWriteTimeUtc(Path.Combine(LocalData.Root,"tasks.json"));
+                if (changed != stamp)
+                {
+                    var next = LocalData.Read<GameTask[]>("tasks.json") ?? [];
+                    foreach (var task in next) task.Validate();
+                    tasks = next;
+                    stamp = changed;
+                }
+                interval = tasks.Length + settings.Extra.Length > 0 ? 1 : 10;
                 var scan = ProcessScan.Read(tasks.Concat(settings.Extra));
                 var now = DateTimeOffset.Now;
                 writer.Observe(scan, now);
@@ -63,11 +84,12 @@ internal static class MonitorWorker
             catch (Exception ex)
             {
                 count = -1;
+                interval = 5;
                 Journal.Error("监测", "检测失败", ex);
                 try { LocalData.Write("monitor-status.json", new MonitorStatus(DateTimeOffset.Now, 0, ex.Message)); }
                 catch (Exception statusError) { Journal.Error("监测", "状态写入失败", statusError); }
             }
-            if (WaitHandle.WaitAny(commands, TimeSpan.FromSeconds(count > 0 ? 2 : 5)) == 0)
+            if (WaitHandle.WaitAny(commands, TimeSpan.FromSeconds(interval)) == 0)
             {
                 try { writer.Stop(); break; }
                 catch (Exception ex) { Journal.Error("监测", "维护前保存失败", ex); }
